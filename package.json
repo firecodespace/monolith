@@ -10,7 +10,7 @@
     "watch": "vite build --watch --mode development",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "icons": "node scripts/gen-icons.mjs",
+    "icons": "node scripts/render-icons.mjs",
     "setup": "node scripts/setup.mjs",
     "package": "node scripts/package.mjs"
   },

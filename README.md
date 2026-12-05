@@ -1,3 +1,5 @@
+<img src="public/icons/icon-512.png" width="96" alt="Monolith icon: 07 in frosted glass" />
+
 # Monolith — New Tab
 
 A calm, customizable New Tab page for Chrome. A liquid-glass clock floats over a
@@ -103,7 +105,7 @@ npm test          # unit tests
 | `npm run watch` | Development build of `dist/` on every save |
 | `npm test` | Vitest unit tests |
 | `npm run package` | Zips `dist/` into `release/` (refuses builds that contain your personal keys) |
-| `npm run icons` | Regenerates the PNG icons |
+| `npm run icons` | Re-renders the icons from the design in `scripts/render-icons.mjs` (needs Chrome; set `CHROME_PATH` if not found) |
 
 ## How it works
 
