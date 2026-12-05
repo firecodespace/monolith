@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New Tab — Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Nunito:wght@300;400;600;700&amp;family=Space+Grotesk:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; position: relative; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #F1F3F4; background: #202124">
+
+<sc-if value="{{isPhoto}}" hint-placeholder-val="{{ true }}">
+<img src="../assets/mountain-wall.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; display: block">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(ellipse 60% 45% at 50% 46%, rgba(10,14,22,0.42) 0%, rgba(10,14,22,0) 100%), linear-gradient(180deg, rgba(10,14,22,0.38) 0%, rgba(10,14,22,0.06) 22%, rgba(10,14,22,0.06) 70%, rgba(10,14,22,0.5) 100%)"></div>
+</sc-if>
+<sc-if value="{{isIllustration}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#27313F"></stop>
+<stop offset="0.42" stop-color="#55657A"></stop>
+<stop offset="0.66" stop-color="#A9958A"></stop>
+<stop offset="0.8" stop-color="#D2B79F"></stop>
+</linearGradient>
+<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#C7B4A6" stop-opacity="0"></stop>
+<stop offset="1" stop-color="#C7B4A6" stop-opacity="0.38"></stop>
+</linearGradient>
+<linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#17191C" stop-opacity="0.45"></stop>
+<stop offset="0.22" stop-color="#17191C" stop-opacity="0.08"></stop>
+<stop offset="0.6" stop-color="#17191C" stop-opacity="0.05"></stop>
+<stop offset="1" stop-color="#17191C" stop-opacity="0.6"></stop>
+</linearGradient>
+</defs>
+<rect width="1440" height="900" fill="url(#sky)"></rect>
+<circle cx="1010" cy="438" r="52" fill="#F3DFC8" opacity="0.5"></circle>
+<path d="M0 520 L120 468 L210 500 L330 400 L420 452 L520 382 L640 462 L760 418 L860 470 L980 360 L1080 432 L1180 398 L1300 462 L1440 410 L1440 900 L0 900 Z" fill="#7A8799" opacity="0.9"></path>
+<polygon points="330,400 310,418 322,416 330,425 341,414 352,420" fill="#E9E3DB" opacity="0.65"></polygon>
+<polygon points="980,360 956,380 969,377 980,389 993,378 1006,382" fill="#E9E3DB" opacity="0.65"></polygon>
+<polygon points="520,382 504,396 514,395 521,402 529,394 538,398" fill="#E9E3DB" opacity="0.55"></polygon>
+<rect x="0" y="420" width="1440" height="230" fill="url(#mist)"></rect>
+<path d="M0 604 L140 542 L260 592 L380 502 L470 562 L600 522 L720 592 L840 532 L950 582 L1060 492 L1180 572 L1320 530 L1440 582 L1440 900 L0 900 Z" fill="#4E5A6B"></path>
+<path d="M0 692 L160 642 L300 702 L420 652 L560 722 L700 662 L860 732 L1000 672 L1140 722 L1300 662 L1440 702 L1440 900 L0 900 Z" fill="#323C4A"></path>
+<path d="M0 792 Q360 742 720 802 T1440 782 L1440 900 L0 900 Z" fill="#1E252E"></path>
+<g fill="#161C23">
+<polygon points="60,792 76,738 92,792"></polygon>
+<polygon points="92,790 112,720 132,790"></polygon>
+<polygon points="128,788 142,748 156,788"></polygon>
+<polygon points="176,782 196,712 216,782"></polygon>
+<polygon points="214,780 228,742 242,780"></polygon>
+<polygon points="1204,790 1222,730 1240,790"></polygon>
+<polygon points="1236,786 1258,708 1280,786"></polygon>
+<polygon points="1276,784 1290,744 1304,784"></polygon>
+<polygon points="1320,782 1338,724 1356,782"></polygon>
+<polygon points="1352,780 1366,746 1380,780"></polygon>
+</g>
+<rect width="1440" height="900" fill="url(#scrim)"></rect>
+</svg>
+</sc-if>
+
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; padding: 28px 24px 0; box-sizing: border-box">
+
+<header style="display: flex; justify-content: space-between; align-items: flex-start; padding: 0 16px">
+<section aria-label="Focus timer" style="position: relative; height: 48px; display: flex; align-items: center; gap: 4px; padding: 0 6px; box-sizing: border-box; background: {{surfBg}}; backdrop-filter: {{surfFilter}}; -webkit-backdrop-filter: {{surfFilter}}; border: 1px solid {{surfBorder}}; border-radius: 8px; overflow: hidden">
+<button type="button" onClick="{{toggleRun}}" aria-label="{{runLabel}}" style="width: 36px; height: 36px; border: 0; border-radius: 6px; background: {{accent}}; color: {{accentInk}}; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0">
+<sc-if value="{{running}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5v14M15 5v14"></path></svg>
+</sc-if>
+<sc-if value="{{notRunning}}" hint-placeholder-val="{{ true }}">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"></path></svg>
+</sc-if>
+</button>
+<button type="button" onClick="{{cycleMode}}" aria-label="Change timer mode, now {{modeLabel}}" style="height: 36px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: #F1F3F4; cursor: pointer; display: flex; align-items: center; gap: 10px; font-family: Inter, sans-serif">
+<span style="font-size: 14px; font-weight: 500">{{modeLabel}}</span>
+<span style="font-family: Nunito, sans-serif; font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; letter-spacing: 0.01em">{{timerText}}</span>
+</button>
+<button type="button" onClick="{{resetTimer}}" aria-label="Reset timer" style="width: 32px; height: 36px; border: 0; border-left: 1px solid rgba(255,255,255,0.12); border-radius: 0; background: transparent; color: rgba(241,243,244,0.8); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 0 0 4px">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.7"></path><path d="M4 4v5h5"></path></svg>
+</button>
+<div aria-hidden="true" style="position: absolute; left: 0; bottom: 0; height: 2px; width: {{progressPct}}%; background: {{accent}}"></div>
+</section>
+
+<div style="display: flex; gap: 8px">
+<button type="button" aria-label="Next background photo" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: {{surfBg}}; backdrop-filter: {{surfFilter}}; -webkit-backdrop-filter: {{surfFilter}}; border: 1px solid {{surfBorder}}; border-radius: 8px; color: #F1F3F4; cursor: pointer; padding: 0">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>
+</button>
+<a href="Menu.dc.html" aria-label="Open customize menu" style="height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 16px; box-sizing: border-box; background: {{surfBg}}; backdrop-filter: {{surfFilter}}; -webkit-backdrop-filter: {{surfFilter}}; border: 1px solid {{surfBorder}}; border-radius: 8px; color: #F1F3F4; text-decoration: none; font-size: 14px; font-weight: 500">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
+Customize
+</a>
+</div>
+</header>
+
+<main style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0">
+<div role="timer" aria-label="Current time and date" style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<div style="position: relative; font-family: Nunito, sans-serif; font-weight: {{clockWeight}}; font-size: 196px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">
+<sc-if value="{{frostLayer}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; color: {{backColor}}; filter: blur(16px)">{{timeText}}</div>
+</sc-if>
+<h1 style="position: relative; margin: 0; font: inherit; letter-spacing: inherit; color: {{timeColor}}; background-image: {{timeImage}}; -webkit-background-clip: {{timeClip}}; background-clip: {{timeClip}}; -webkit-text-fill-color: {{timeFill}}; -webkit-text-stroke: {{timeStroke}}; filter: {{timeFilter}}">{{timeText}}</h1>
+</div>
+<div style="display: flex; align-items: center; gap: 16px; font-family: Nunito, sans-serif; font-size: 24px; line-height: 32px; color: {{dateColor}}">
+<span aria-hidden="true" style="width: 40px; height: 1px; background: {{ruleColor}}"></span>
+<span style="font-weight: 700">{{dayName}}</span>
+<span aria-hidden="true" style="width: 5px; height: 5px; border-radius: 3px; background: {{ruleColor}}"></span>
+<span style="font-weight: 400">{{dateText}}</span>
+<span aria-hidden="true" style="width: 5px; height: 5px; border-radius: 3px; background: {{ruleColor}}"></span>
+<span style="font-weight: 400; opacity: 0.8">{{yearText}}</span>
+<span aria-hidden="true" style="width: 40px; height: 1px; background: {{ruleColor}}"></span>
+</div>
+</div>
+</main>
+
+<section aria-label="This week" style="height: 128px; display: flex; gap: 8px; padding: 12px 12px 0; box-sizing: border-box; background: {{surfBg}}; backdrop-filter: {{surfFilter}}; -webkit-backdrop-filter: {{surfFilter}}; border: 1px solid {{surfBorder}}; border-bottom: 0; border-radius: 8px 8px 0 0">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+<sc-if value="{{d.compact}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{d.select}}" aria-label="{{d.aria}}" style="flex: 1 1 0; min-width: 0; height: 104px; box-sizing: border-box; border-radius: 6px; border: 1px solid {{d.border}}; background: {{d.bg}}; color: #F1F3F4; cursor: pointer; padding: 14px 0 14px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; opacity: {{d.fade}}; font-family: Inter, sans-serif">
+<span style="font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: {{d.dayColor}}">{{d.dow}}</span>
+<span style="font-family: Nunito, sans-serif; font-weight: 600; font-size: 32px; line-height: 1; color: #FFFFFF; font-variant-numeric: tabular-nums">{{d.num}}</span>
+<span style="height: 5px; display: flex; gap: 4px">
+<sc-for list="{{d.dots}}" as="dot" hint-placeholder-count="2">
+<span style="width: 5px; height: 5px; border-radius: 3px; background: {{dot.c}}"></span>
+</sc-for>
+</span>
+</button>
+</sc-if>
+<sc-if value="{{d.open}}" hint-placeholder-val="{{ false }}">
+<div role="region" aria-label="{{d.aria}}" style="flex: 0 0 600px; height: 104px; box-sizing: border-box; border-radius: 6px; border: 1px solid {{d.border}}; background: rgba(255,255,255,0.07); display: flex; gap: 14px; padding: 8px 12px 8px 8px">
+<div style="width: 64px; flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; border-radius: 4px; background: {{d.headBg}}">
+<span style="font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: {{d.headInk}}">{{d.dow}}</span>
+<span style="font-family: Nunito, sans-serif; font-weight: 700; font-size: 34px; line-height: 1; color: {{d.headInk}}; font-variant-numeric: tabular-nums">{{d.num}}</span>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="height: 18px; display: flex; gap: 6px; min-width: 0">
+<sc-for list="{{d.allDay}}" as="ad" hint-placeholder-count="1">
+<span style="min-width: 0; height: 18px; padding: 0 8px; border-radius: 4px; background: rgba(230,241,255,0.16); font-size: 11px; font-weight: 500; line-height: 18px; color: #F1F3F4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ad.title}}</span>
+</sc-for>
+</div>
+<div style="position: relative; flex: 1; min-height: 0">
+<sc-for list="{{d.hours}}" as="h" hint-placeholder-count="9">
+<span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: {{h.left}}%; width: 1px; background: rgba(255,255,255,0.07)"></span>
+<span style="position: absolute; bottom: 0; left: {{h.left}}%; padding-left: 4px; font-family: 'DM Mono', monospace; font-size: 10px; line-height: 12px; color: rgba(241,243,244,0.66)">{{h.label}}</span>
+</sc-for>
+<sc-for list="{{d.events}}" as="ev" hint-placeholder-count="4">
+<span title="{{ev.full}}" style="position: absolute; top: {{ev.top}}px; left: {{ev.left}}%; width: {{ev.width}}%; height: 24px; box-sizing: border-box; padding: 0 8px; border-radius: 4px; background: {{ev.bg}}; color: {{ev.ink}}; font-size: 12px; font-weight: 500; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1px solid rgba(32,33,36,0.35)">{{ev.title}}</span>
+</sc-for>
+<sc-if value="{{d.showNow}}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="position: absolute; top: -3px; bottom: 12px; left: {{d.nowLeft}}%; width: 2px; margin-left: -1px; background: #FFFFFF; border-radius: 1px"></span>
+<span aria-hidden="true" style="position: absolute; top: -6px; left: {{d.nowLeft}}%; width: 8px; height: 8px; margin-left: -4px; border-radius: 4px; background: #FFFFFF"></span>
+</sc-if>
+<sc-if value="{{d.empty}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; top: 14px; left: 0; font-size: 13px; color: rgba(241,243,244,0.72)">Free day</span>
+</sc-if>
+</div>
+</div>
+</div>
+</sc-if>
+</sc-for>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"background":{"editor":"enum","options":["photo","illustration"],"default":"photo","section":"Background"},"surface":{"editor":"enum","options":["frost","diffuse","solid","clear"],"default":"frost","section":"Widgets"},"accent":{"editor":"color","options":["#1D6FFF","#E6F1FF","#FFFFFF"],"default":"#1D6FFF","section":"Widgets"},"clockStyle":{"editor":"enum","options":["liquid","frost","solid"],"default":"liquid","section":"Clock"},"clockColor":{"editor":"color","options":["#FFFFFF","#E6F1FF","#1D6FFF","#202124"],"default":"#FFFFFF","section":"Clock"},"clockOpacity":{"editor":"range","min":20,"max":100,"step":5,"unit":"%","default":90,"section":"Clock"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      now: new Date(),
+      mode: 'focus',
+      remaining: 1500,
+      running: false,
+      sel: 0,
+      cal: {
+        '-1': { allDay: [], events: [ { t: 'Lab record submission', s: 11, e: 12 }, { t: 'Evening gym', s: 18.5, e: 20 } ] },
+        '0': { allDay: ['WFEO Hackathon 2027'], events: [
+          { t: 'F1 Abu Dhabi GP · Practice 3', s: 16, e: 17 },
+          { t: 'Evening gym', s: 18.5, e: 20 },
+          { t: 'F1 Abu Dhabi GP · Qualifying', s: 19.5, e: 20.5 },
+          { t: 'Dinner', s: 20, e: 21.5 },
+          { t: 'Work', s: 21.5, e: 25 }
+        ] },
+        '1': { allDay: [], events: [ { t: 'Lab project review', s: 9.5, e: 10.25 }, { t: 'OS study block', s: 14, e: 16 }, { t: 'Evening gym', s: 18.5, e: 20 } ] },
+        '3': { allDay: [], events: [ { t: 'Deep work', s: 10, e: 12 } ] }
+      }
+    };
+  }
+  componentDidMount() {
+    this._tick = setInterval(() => {
+      const s = this.state;
+      if (s.running && s.remaining > 0) {
+        const r = s.remaining - 1;
+        this.setState({ now: new Date(), remaining: r, running: r > 0 });
+      } else {
+        this.setState({ now: new Date() });
+      }
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this._tick); }
+  renderVals() {
+    const SURF = {
+      frost:   { bg: 'rgba(32,33,36,0.42)', filter: 'blur(24px) saturate(140%)', border: 'rgba(255,255,255,0.12)' },
+      diffuse: { bg: 'rgba(255,255,255,0.10)', filter: 'blur(48px) brightness(1.08)', border: 'rgba(255,255,255,0.20)' },
+      solid:   { bg: 'rgba(32,33,36,0.92)', filter: 'none', border: 'rgba(255,255,255,0.08)' },
+      clear:   { bg: 'rgba(32,33,36,0.20)', filter: 'blur(6px)', border: 'rgba(255,255,255,0.14)' }
+    };
+    const surf = SURF[this.props.surface] || SURF.frost;
+    const accent = this.props.accent ?? '#1D6FFF';
+    const accentDark = accent.toUpperCase() === '#1D6FFF';
+    const accentInk = accentDark ? '#FFFFFF' : '#202124';
+    const s = this.state;
+    const now = s.now;
+    const pad = (n) => String(n).padStart(2, '0');
+
+    // Clock look
+    const hex = (this.props.clockColor ?? '#FFFFFF').replace('#', '');
+    const r = parseInt(hex.slice(0, 2), 16), g = parseInt(hex.slice(2, 4), 16), b = parseInt(hex.slice(4, 6), 16);
+    const op = (this.props.clockOpacity ?? 90) / 100;
+    const rgba = (a) => 'rgba(' + r + ',' + g + ',' + b + ',' + Math.max(0, Math.min(1, a)).toFixed(2) + ')';
+    const style = this.props.clockStyle ?? 'liquid';
+    let clock;
+    if (style === 'solid') {
+      clock = { timeColor: rgba(op), timeImage: 'none', timeClip: 'border-box', timeFill: rgba(op), timeStroke: '0px transparent', timeFilter: 'none', frostLayer: false, clockWeight: 600 };
+    } else if (style === 'frost') {
+      clock = { timeColor: rgba(op * 0.55), timeImage: 'none', timeClip: 'border-box', timeFill: rgba(op * 0.55), timeStroke: '1px rgba(255,255,255,' + (0.45 * op).toFixed(2) + ')', timeFilter: 'none', frostLayer: true, clockWeight: 600 };
+    } else {
+      clock = {
+        timeColor: 'transparent',
+        timeImage: 'linear-gradient(180deg, ' + rgba(op) + ' 0%, ' + rgba(op * 0.62) + ' 44%, ' + rgba(op * 0.95) + ' 50%, ' + rgba(op * 0.4) + ' 78%, ' + rgba(op * 0.7) + ' 100%)',
+        timeClip: 'text', timeFill: 'transparent',
+        timeStroke: '1px rgba(255,255,255,' + (0.5 * op).toFixed(2) + ')',
+        timeFilter: 'drop-shadow(0 6px 20px rgba(0,0,0,0.28))',
+        frostLayer: false, clockWeight: 700
+      };
+    }
+
+    // Timer
+    const LEN = { focus: 1500, short: 300, long: 900 };
+    const NAMES = { focus: 'Focus', short: 'Short break', long: 'Long break' };
+    const NEXT = { focus: 'short', short: 'long', long: 'focus' };
+    const total = LEN[s.mode];
+
+    // Week strip with a compact day timeline (events come from Google Calendar)
+    const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    const DAYNAME = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const MONTH = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const nowH = now.getHours() + now.getMinutes() / 60;
+    const fmt = (x) => { const hh = Math.floor(x) % 24, mm = Math.round((x % 1) * 60); return pad(hh) + ':' + pad(mm); };
+    const days = [];
+    for (let off = -2; off <= 4; off++) {
+      const d = new Date(now); d.setDate(now.getDate() + off);
+      const cal = s.cal[String(off)] || { allDay: [], events: [] };
+      const open = off === s.sel;
+      const isToday = off === 0;
+      const weekend = d.getDay() === 0 || d.getDay() === 6;
+      const SPAN = 9;
+      let start;
+      if (isToday) start = Math.max(0, Math.floor(nowH) - 3);
+      else if (cal.events.length) start = Math.max(0, Math.floor(Math.min.apply(null, cal.events.map((e) => e.s))) - 1);
+      else start = 9;
+      const end = start + SPAN;
+      const laneEnds = [];
+      const events = cal.events
+        .filter((e) => e.e > start && e.s < end)
+        .sort((a, b) => a.s - b.s)
+        .map((e) => {
+          let lane = laneEnds.findIndex((t) => t <= e.s);
+          if (lane < 0) { lane = laneEnds.length; laneEnds.push(0); }
+          laneEnds[lane] = e.e;
+          const s0 = Math.max(e.s, start), e0 = Math.min(e.e, end);
+          const past = isToday ? e.e <= nowH : off < 0;
+          const live = isToday && e.s <= nowH && e.e > nowH;
+          return {
+            title: e.t, full: e.t + ' · ' + fmt(e.s) + '–' + fmt(e.e),
+            left: ((s0 - start) / SPAN * 100).toFixed(2),
+            width: ((e0 - s0) / SPAN * 100 - 0.4).toFixed(2),
+            top: Math.min(lane, 1) * 26,
+            bg: live ? accent : (past ? 'rgba(255,255,255,0.10)' : 'rgba(230,241,255,0.24)'),
+            ink: live ? accentInk : (past ? 'rgba(241,243,244,0.66)' : '#FFFFFF')
+          };
+        });
+      const hours = [];
+      for (let h = start; h < end; h++) hours.push({ left: ((h - start) / SPAN * 100).toFixed(2), label: pad(h % 24) });
+      days.push({
+        dow: DOW[d.getDay()], num: d.getDate(),
+        aria: DAYNAME[d.getDay()] + ' ' + d.getDate() + ' ' + MONTH[d.getMonth()] + ', ' + (cal.events.length + cal.allDay.length) + ' events',
+        open, compact: !open,
+        border: isToday ? accent : (open ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.06)'),
+        bg: isToday ? 'rgba(29,111,255,0.16)' : 'rgba(255,255,255,0.04)',
+        fade: off < 0 ? 0.6 : 1,
+        dayColor: weekend ? 'rgba(241,243,244,0.68)' : 'rgba(241,243,244,0.86)',
+        dots: cal.allDay.concat(cal.events).slice(0, 3).map(() => ({ c: off < 0 ? 'rgba(255,255,255,0.4)' : accent })),
+        headBg: isToday ? accent : 'rgba(255,255,255,0.10)',
+        headInk: isToday ? accentInk : '#FFFFFF',
+        allDay: cal.allDay.map((t) => ({ title: t })),
+        hours, events,
+        empty: cal.events.length === 0,
+        showNow: isToday && nowH >= start && nowH <= end,
+        nowLeft: ((nowH - start) / SPAN * 100).toFixed(2),
+        select: () => this.setState({ sel: off })
+      });
+    }
+
+    return {
+      isPhoto: (this.props.background ?? 'photo') === 'photo',
+      isIllustration: this.props.background === 'illustration',
+      surfBg: surf.bg, surfFilter: surf.filter, surfBorder: surf.border, accent, accentInk,
+      ...clock,
+      backColor: rgba(op * 0.7),
+      dateColor: rgba(Math.max(0.7, op)),
+      ruleColor: rgba(Math.max(0.35, op * 0.5)),
+      timeText: pad(now.getHours()) + ':' + pad(now.getMinutes()),
+      dayName: DAYNAME[now.getDay()],
+      dateText: now.getDate() + ' ' + MONTH[now.getMonth()],
+      yearText: String(now.getFullYear()),
+      modeLabel: NAMES[s.mode],
+      timerText: pad(Math.floor(s.remaining / 60)) + ':' + pad(s.remaining % 60),
+      progressPct: Math.round((1 - s.remaining / total) * 100),
+      running: s.running, notRunning: !s.running,
+      runLabel: s.running ? 'Pause' : 'Start ' + NAMES[s.mode].toLowerCase(),
+      toggleRun: () => this.setState({ running: !this.state.running }),
+      resetTimer: () => this.setState({ running: false, remaining: LEN[this.state.mode] }),
+      cycleMode: () => { const m = NEXT[this.state.mode]; this.setState({ mode: m, remaining: LEN[m], running: false }); },
+      days
+    };
+  }
+}
+</script>
+</body>
+</html>

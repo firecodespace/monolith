@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Widget surface styles</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 560px; position: relative; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #F1F3F4; background: #202124">
+<svg aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#27313F"></stop>
+<stop offset="0.42" stop-color="#55657A"></stop>
+<stop offset="0.66" stop-color="#A9958A"></stop>
+<stop offset="0.8" stop-color="#D2B79F"></stop>
+</linearGradient>
+<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#C7B4A6" stop-opacity="0"></stop>
+<stop offset="1" stop-color="#C7B4A6" stop-opacity="0.38"></stop>
+</linearGradient>
+<linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#17191C" stop-opacity="0.45"></stop>
+<stop offset="0.22" stop-color="#17191C" stop-opacity="0.08"></stop>
+<stop offset="0.6" stop-color="#17191C" stop-opacity="0.05"></stop>
+<stop offset="1" stop-color="#17191C" stop-opacity="0.6"></stop>
+</linearGradient>
+</defs>
+<rect width="1440" height="900" fill="url(#sky)"></rect>
+<circle cx="1010" cy="438" r="52" fill="#F3DFC8" opacity="0.5"></circle>
+<path d="M0 520 L120 468 L210 500 L330 400 L420 452 L520 382 L640 462 L760 418 L860 470 L980 360 L1080 432 L1180 398 L1300 462 L1440 410 L1440 900 L0 900 Z" fill="#7A8799" opacity="0.9"></path>
+<polygon points="330,400 310,418 322,416 330,425 341,414 352,420" fill="#E9E3DB" opacity="0.65"></polygon>
+<polygon points="980,360 956,380 969,377 980,389 993,378 1006,382" fill="#E9E3DB" opacity="0.65"></polygon>
+<polygon points="520,382 504,396 514,395 521,402 529,394 538,398" fill="#E9E3DB" opacity="0.55"></polygon>
+<rect x="0" y="420" width="1440" height="230" fill="url(#mist)"></rect>
+<path d="M0 604 L140 542 L260 592 L380 502 L470 562 L600 522 L720 592 L840 532 L950 582 L1060 492 L1180 572 L1320 530 L1440 582 L1440 900 L0 900 Z" fill="#4E5A6B"></path>
+<path d="M0 692 L160 642 L300 702 L420 652 L560 722 L700 662 L860 732 L1000 672 L1140 722 L1300 662 L1440 702 L1440 900 L0 900 Z" fill="#323C4A"></path>
+<path d="M0 792 Q360 742 720 802 T1440 782 L1440 900 L0 900 Z" fill="#1E252E"></path>
+<g fill="#161C23">
+<polygon points="60,792 76,738 92,792"></polygon>
+<polygon points="92,790 112,720 132,790"></polygon>
+<polygon points="128,788 142,748 156,788"></polygon>
+<polygon points="176,782 196,712 216,782"></polygon>
+<polygon points="214,780 228,742 242,780"></polygon>
+<polygon points="1204,790 1222,730 1240,790"></polygon>
+<polygon points="1236,786 1258,708 1280,786"></polygon>
+<polygon points="1276,784 1290,744 1304,784"></polygon>
+<polygon points="1320,782 1338,724 1356,782"></polygon>
+<polygon points="1352,780 1366,746 1380,780"></polygon>
+</g>
+<rect width="1440" height="900" fill="url(#scrim)"></rect>
+</svg>
+<div style="position: absolute; inset: 0; padding: 56px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: rgba(241,243,244,0.8)">CUSTOMIZE · WIDGET SURFACE</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 40px; letter-spacing: -0.03em; color: #FFFFFF">Four materials, one radius</h1>
+</div>
+<p style="margin: 0; max-width: 420px; font-size: 14px; line-height: 22px; color: rgba(241,243,244,0.9)">Every widget shares an 8 px corner and a hairline edge. Only the fill and the blur behind it change, so switching style never breaks the layout.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
+<article style="background: rgba(32,33,36,0.42); backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; min-height: 236px">
+<span style="font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: rgba(241,243,244,0.8)">01 / SURFACE</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 28px; letter-spacing: -0.02em; color: #FFFFFF">Frost</h2>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: rgba(241,243,244,0.92)">Dark tinted glass. The default: keeps text crisp while the photo still shows through.</p>
+<span style="margin-top: auto; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: rgba(241,243,244,0.8)">FILL 42% · BLUR 24 · SAT 140</span>
+</article>
+<article style="background: rgba(255,255,255,0.10); backdrop-filter: blur(48px) brightness(1.08); -webkit-backdrop-filter: blur(48px) brightness(1.08); border: 1px solid rgba(255,255,255,0.20); border-radius: 8px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; min-height: 236px">
+<span style="font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: rgba(241,243,244,0.8)">02 / SURFACE</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 28px; letter-spacing: -0.02em; color: #FFFFFF">Light diffuser</h2>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: rgba(241,243,244,0.92)">Milky, heavily diffused panel, like frosted acrylic over a lamp. Softest look.</p>
+<span style="margin-top: auto; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: rgba(241,243,244,0.8)">FILL 10% WHITE · BLUR 48</span>
+</article>
+<article style="background: rgba(32,33,36,0.92); backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; min-height: 236px">
+<span style="font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: rgba(241,243,244,0.8)">03 / SURFACE</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 28px; letter-spacing: -0.02em; color: #FFFFFF">Solid</h2>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: rgba(241,243,244,0.92)">Near-opaque charcoal. Best for busy photos and for reading at a glance.</p>
+<span style="margin-top: auto; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: rgba(241,243,244,0.8)">FILL 92% · NO BLUR</span>
+</article>
+<article style="background: rgba(32,33,36,0.20); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; min-height: 236px">
+<span style="font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: rgba(241,243,244,0.8)">04 / SURFACE</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 28px; letter-spacing: -0.02em; color: #FFFFFF">Clear</h2>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: rgba(241,243,244,0.92)">Barely there. Lets the landscape lead; use with the Dim photo control.</p>
+<span style="margin-top: auto; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: rgba(241,243,244,0.8)">FILL 20% · BLUR 6</span>
+</article>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

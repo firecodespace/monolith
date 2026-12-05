@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New Tab — Customize menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Nunito:wght@300;400;600;700&amp;family=Space+Grotesk:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; position: relative; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #F1F3F4; background: #202124">
+
+<div style="position: absolute; inset: 0">
+<dc-import name="Main" surface="{{surface}}" accent="{{accent}}" clock-style="{{clockStyle}}" clock-color="{{clockColor}}" clock-opacity="{{clockOpacity}}" hint-size="1440px,900px"></dc-import>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(23,25,28,0.28)"></div>
+
+<aside aria-label="Customize" style="position: absolute; top: 16px; right: 16px; bottom: 16px; width: 432px; box-sizing: border-box; background: rgba(32,33,36,0.80); backdrop-filter: blur(32px) saturate(140%); -webkit-backdrop-filter: blur(32px) saturate(140%); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; display: flex; flex-direction: column">
+
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.08)">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: rgba(241,243,244,0.72)">SETTINGS</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 26px; letter-spacing: -0.02em; color: #FFFFFF">Customize</h1>
+</div>
+<a href="Main.dc.html" aria-label="Close menu" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #F1F3F4; border: 1px solid rgba(255,255,255,0.14)">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</a>
+</div>
+
+<div role="tablist" aria-label="Menu sections" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 16px 24px 0; padding: 4px; background: rgba(0,0,0,0.24); border-radius: 6px">
+<sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5">
+<button type="button" role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="height: 34px; border: 0; border-radius: 4px; background: {{tb.bg}}; color: #F1F3F4; font-family: Inter, sans-serif; font-size: 13px; font-weight: {{tb.weight}}; cursor: pointer">{{tb.label}}</button>
+</sc-for>
+</div>
+
+<div style="flex: 1; overflow-y: auto; padding: 8px 24px 24px; display: flex; flex-direction: column">
+
+<sc-if value="{{showClock}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 14px; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.08)">
+<h2 style="margin: 0; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 12px; letter-spacing: 0.08em; color: rgba(241,243,244,0.78)">CLOCK · STYLE</h2>
+<div role="group" aria-label="Clock style" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{clockStyles}}" as="cs" hint-placeholder-count="3">
+<button type="button" onClick="{{cs.pick}}" aria-pressed="{{cs.on}}" style="padding: 0; border-radius: 8px; border: 1px solid {{cs.border}}; background: transparent; color: #F1F3F4; cursor: pointer; overflow: hidden; font-family: Inter, sans-serif">
+<span style="display: flex; align-items: center; justify-content: center; height: 64px; background: linear-gradient(180deg, #55657A 0%, #A9958A 60%, #4E5A6B 100%); font-family: Nunito, sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.02em">
+<span style="color: {{cs.color}}; background-image: {{cs.image}}; -webkit-background-clip: {{cs.clip}}; background-clip: {{cs.clip}}; -webkit-text-fill-color: {{cs.fill}}; -webkit-text-stroke: {{cs.stroke}}; text-shadow: {{cs.shadow}}">18:49</span>
+</span>
+<span style="display: block; padding: 10px 8px; font-size: 13px; font-weight: {{cs.weight}}">{{cs.label}}</span>
+</button>
+</sc-for>
+</div>
+<h2 style="margin: 6px 0 0; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 12px; letter-spacing: 0.08em; color: rgba(241,243,244,0.78)">CLOCK · COLOUR</h2>
+<div role="group" aria-label="Clock colour" style="display: flex; gap: 10px">
+<sc-for list="{{clockColors}}" as="cc" hint-placeholder-count="4">
+<button type="button" onClick="{{cc.pick}}" aria-pressed="{{cc.on}}" aria-label="{{cc.label}}" style="width: 44px; height: 44px; border-radius: 8px; border: 2px solid {{cc.ring}}; background: transparent; padding: 4px; cursor: pointer">
+<span style="display: block; width: 100%; height: 100%; border-radius: 4px; background: {{cc.hex}}; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2)"></span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px">
+<div style="display: flex; justify-content: space-between">
+<label for="clockop" style="font-size: 14px">Clock opacity</label>
+<span style="font-family: 'DM Mono', monospace; font-size: 12px; color: rgba(241,243,244,0.78)">{{clockOpacity}}%</span>
+</div>
+<input id="clockop" type="range" min="20" max="100" step="5" value="{{clockOpacity}}" onChange="{{onClockOpacity}}" style="width: 100%; accent-color: {{accent}}">
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{showBackground}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 14px; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.08)">
+<h2 style="margin: 0; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 12px; letter-spacing: 0.08em; color: rgba(241,243,244,0.78)">BACKGROUND · SOURCE</h2>
+<div role="group" aria-label="Image source" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{sources}}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 40px; border-radius: 6px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: #F1F3F4; font-family: Inter, sans-serif; font-size: 13px; font-weight: {{o.weight}}; cursor: pointer">{{o.label}}</button>
+</sc-for>
+</div>
+<h2 style="margin: 6px 0 0; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 12px; letter-spacing: 0.08em; color: rgba(241,243,244,0.78)">TOPICS</h2>
+<div role="group" aria-label="Photo topics" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{topics}}" as="tp" hint-placeholder-count="6">
+<button type="button" onClick="{{tp.toggle}}" aria-pressed="{{tp.on}}" style="height: 34px; padding: 0 12px; display: flex; align-items: center; gap: 6px; border-radius: 6px; border: 1px solid {{tp.border}}; background: {{tp.bg}}; color: #F1F3F4; font-family: Inter, sans-serif; font-size: 13px; font-weight: {{tp.weight}}; cursor: pointer">
+<sc-if value="{{tp.on}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</sc-if>
+{{tp.label}}
+</button>
+</sc-for>
+</div>
+<h2 style="margin: 6px 0 0; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 12px; letter-spacing: 0.08em; color: rgba(241,243,244,0.78)">NEW PHOTO</h2>
+<div role="group" aria-label="Refresh interval" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{refresh}}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 40px; border-radius: 6px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: #F1F3F4; font-family: Inter, sans-serif; font-size: 13px; font-weight: {{o.weight}}; cursor: pointer">{{o.label}}</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px">
+<div style="display: flex; justify-content: space-between">
+<label for="dim" style="font-size: 14px">Dim photo</label>
+<span style="font-family: 'DM Mono', monospace; font-size: 12px; color: rgba(241,243,244,0.78)">{{dim}}%</span>
+</div>
+<input id="dim" type="range" min="0" max="70" value="{{dim}}" onChange="{{onDim}}" style="width: 100%; accent-color: {{accent}}">
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{showSurface}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 14px; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.08)">
+<h2 style="margin: 0; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 12px; letter-spacing: 0.08em; color: rgba(241,243,244,0.78)">WIDGET SURFACE</h2>
+<div role="group" aria-label="Widget surface" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{surfaces}}" as="sf" hint-placeholder-count="4">
+<button type="button" onClick="{{sf.pick}}" aria-pressed="{{sf.on}}" style="padding: 0; border-radius: 8px; border: 1px solid {{sf.border}}; background: transparent; color: #F1F3F4; cursor: pointer; overflow: hidden; text-align: left; font-family: Inter, sans-serif">
+<span style="display: block; height: 64px; position: relative; background: linear-gradient(180deg, #55657A 0%, #A9958A 55%, #4E5A6B 56%, #323C4A 100%)">
+<span style="position: absolute; left: 14px; right: 14px; top: 14px; bottom: 14px; border-radius: 6px; background: {{sf.bg}}; backdrop-filter: {{sf.filter}}; -webkit-backdrop-filter: {{sf.filter}}; border: 1px solid {{sf.edge}}"></span>
+</span>
+<span style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px">
+<span style="font-size: 13px; font-weight: {{sf.weight}}">{{sf.label}}</span>
+<span style="font-family: 'DM Mono', monospace; font-size: 10px; color: rgba(241,243,244,0.72)">{{sf.spec}}</span>
+</span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between">
+<label for="blur" style="font-size: 14px">Blur strength</label>
+<span style="font-family: 'DM Mono', monospace; font-size: 12px; color: rgba(241,243,244,0.78)">{{blur}} PX</span>
+</div>
+<input id="blur" type="range" min="0" max="64" value="{{blur}}" onChange="{{onBlur}}" style="width: 100%; accent-color: {{accent}}">
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{showLayout}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 14px; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.08)">
+<h2 style="margin: 0; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 12px; letter-spacing: 0.08em; color: rgba(241,243,244,0.78)">LAYOUT</h2>
+<div role="group" aria-label="Layout preset" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{layouts}}" as="ly" hint-placeholder-count="3">
+<button type="button" onClick="{{ly.pick}}" aria-pressed="{{ly.on}}" style="padding: 8px; display: flex; flex-direction: column; gap: 8px; border-radius: 8px; border: 1px solid {{ly.border}}; background: rgba(0,0,0,0.18); color: #F1F3F4; cursor: pointer; font-family: Inter, sans-serif">
+<span style="display: block; position: relative; width: 100%; height: 56px; border-radius: 4px; background: rgba(255,255,255,0.06)">
+<span style="position: absolute; left: {{ly.cx}}; top: 12px; width: 36%; height: 10px; border-radius: 2px; background: rgba(255,255,255,0.7)"></span>
+<span style="position: absolute; left: {{ly.cx}}; top: 28px; width: 36%; height: 5px; border-radius: 2px; background: rgba(255,255,255,0.35)"></span>
+<sc-if value="{{ly.side}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 6px; bottom: 6px; width: 20%; height: 18px; border-radius: 2px; background: rgba(255,255,255,0.3)"></span>
+<span style="position: absolute; right: 6px; bottom: 6px; width: 20%; height: 34px; border-radius: 2px; background: rgba(255,255,255,0.3)"></span>
+</sc-if>
+</span>
+<span style="font-size: 12px; font-weight: {{ly.weight}}">{{ly.label}}</span>
+</button>
+</sc-for>
+</div>
+<button type="button" style="height: 44px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: transparent; color: #F1F3F4; font-family: Inter, sans-serif; font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"></path></svg>
+Edit layout — drag &amp; resize widgets
+</button>
+</section>
+</sc-if>
+
+<sc-if value="{{showWidgets}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 4px; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.08)">
+<h2 style="margin: 0 0 6px; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 12px; letter-spacing: 0.08em; color: rgba(241,243,244,0.78)">WIDGETS</h2>
+<sc-for list="{{widgets}}" as="w" hint-placeholder-count="7">
+<button type="button" role="switch" aria-checked="{{w.on}}" onClick="{{w.toggle}}" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: transparent; border: 0; padding: 0; color: #F1F3F4; cursor: pointer; font-family: Inter, sans-serif; text-align: left">
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 500">{{w.label}}</span>
+<span style="font-size: 12px; color: rgba(241,243,244,0.72)">{{w.meta}}</span>
+</span>
+<span style="width: 36px; height: 20px; flex: none; box-sizing: border-box; border-radius: 10px; padding: 2px; background: {{w.track}}; display: flex; justify-content: {{w.justify}}">
+<span style="width: 16px; height: 16px; border-radius: 8px; background: #FFFFFF"></span>
+</span>
+</button>
+</sc-for>
+</section>
+</sc-if>
+
+<sc-if value="{{showSurface}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 14px; padding: 20px 0">
+<h2 style="margin: 0; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 12px; letter-spacing: 0.08em; color: rgba(241,243,244,0.78)">ACCENT</h2>
+<div role="group" aria-label="Accent colour" style="display: flex; gap: 10px">
+<sc-for list="{{accents}}" as="ac" hint-placeholder-count="3">
+<button type="button" onClick="{{ac.pick}}" aria-pressed="{{ac.on}}" aria-label="{{ac.label}}" style="width: 44px; height: 44px; border-radius: 8px; border: 2px solid {{ac.ring}}; background: transparent; padding: 4px; cursor: pointer">
+<span style="display: block; width: 100%; height: 100%; border-radius: 4px; background: {{ac.hex}}"></span>
+</button>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+</div>
+
+<div style="display: flex; gap: 8px; padding: 16px 24px; border-top: 1px solid rgba(255,255,255,0.08)">
+<button type="button" style="flex: 1; height: 44px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: transparent; color: #F1F3F4; font-family: Inter, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer">Reset to default</button>
+<a href="Main.dc.html" style="flex: 1; height: 44px; border-radius: 8px; background: {{accent}}; color: {{accentInk}}; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Done</a>
+</div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tab: 'all',
+      surface: 'frost',
+      accent: '#1D6FFF',
+      source: 'unsplash',
+      refreshEvery: 'daily',
+      topics: { mountains: true, forests: true, flora: false, fauna: false, lakes: true, coastline: false },
+      dim: 20,
+      blur: 24,
+      layout: 'columns',
+      widgets: { clock: true, timer: true, calendar: true, tasks: true, quote: false },
+      clockStyle: 'liquid',
+      clockColor: '#FFFFFF',
+      clockOpacity: 90
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const accent = s.accent;
+    const opt = (on) => ({ border: on ? accent : 'rgba(255,255,255,0.14)', bg: on ? 'rgba(29,111,255,0.18)' : 'transparent', weight: on ? 600 : 500 });
+    const tabs = [['all','All'],['clock','Clock'],['background','Photo'],['surface','Style'],['widgets','Widgets']].map(([id, label]) => ({
+      label, on: s.tab === id,
+      bg: s.tab === id ? 'rgba(255,255,255,0.16)' : 'transparent',
+      weight: s.tab === id ? 600 : 500,
+      pick: () => this.setState({ tab: id })
+    }));
+    const show = (id) => s.tab === 'all' || s.tab === id;
+    const SURF = [
+      ['frost', 'Frost', 'BLUR 24', 'rgba(32,33,36,0.42)', 'blur(10px) saturate(140%)', 'rgba(255,255,255,0.14)'],
+      ['diffuse', 'Light diffuser', 'BLUR 48', 'rgba(255,255,255,0.14)', 'blur(16px) brightness(1.08)', 'rgba(255,255,255,0.24)'],
+      ['solid', 'Solid', 'NO BLUR', 'rgba(32,33,36,0.92)', 'none', 'rgba(255,255,255,0.08)'],
+      ['clear', 'Clear', 'BLUR 6', 'rgba(32,33,36,0.2)', 'blur(3px)', 'rgba(255,255,255,0.16)']
+    ];
+    return {
+      accent,
+      accentInk: accent === '#1D6FFF' ? '#FFFFFF' : '#202124',
+      clockStyle: s.clockStyle,
+      clockColor: s.clockColor,
+      clockOpacity: s.clockOpacity,
+      onClockOpacity: (e) => this.setState({ clockOpacity: Number(e.target.value) }),
+      clockStyles: [
+        ['liquid', 'Liquid glass', 'transparent', 'linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.55) 46%, rgba(255,255,255,0.9) 52%, rgba(255,255,255,0.4) 100%)', 'text', 'transparent', '1px rgba(255,255,255,0.45)', '0 3px 10px rgba(0,0,0,0.2)'],
+        ['frost', 'Frosty', 'rgba(255,255,255,0.5)', 'none', 'border-box', 'rgba(255,255,255,0.5)', '1px rgba(255,255,255,0.45)', '0 0 10px rgba(255,255,255,0.55)'],
+        ['solid', 'Solid', '#FFFFFF', 'none', 'border-box', '#FFFFFF', '0px transparent', 'none']
+      ].map(([id, label, color, image, clip, fill, stroke, shadow]) => ({
+        label, color, image, clip, fill, stroke, shadow, on: s.clockStyle === id,
+        border: s.clockStyle === id ? accent : 'rgba(255,255,255,0.14)',
+        weight: s.clockStyle === id ? 600 : 500,
+        pick: () => this.setState({ clockStyle: id })
+      })),
+      clockColors: [['#FFFFFF','White'],['#E6F1FF','Sky blue'],['#1D6FFF','Electric blue'],['#202124','Charcoal']].map(([hex, label]) => ({
+        hex, label, on: s.clockColor === hex,
+        ring: s.clockColor === hex ? '#FFFFFF' : 'rgba(255,255,255,0.14)',
+        pick: () => this.setState({ clockColor: hex })
+      })),
+      surface: s.surface,
+      tabs,
+      showClock: show('clock'),
+      showBackground: show('background'),
+      showSurface: show('surface'),
+      showLayout: show('surface'),
+      showWidgets: show('widgets'),
+      sources: [['unsplash','Unsplash'],['pexels','Pexels'],['mine','My uploads']].map(([id, label]) => ({ label, on: s.source === id, ...opt(s.source === id), pick: () => this.setState({ source: id }) })),
+      refresh: [['tab','Every tab'],['hourly','Hourly'],['daily','Daily']].map(([id, label]) => ({ label, on: s.refreshEvery === id, ...opt(s.refreshEvery === id), pick: () => this.setState({ refreshEvery: id }) })),
+      topics: [['mountains','Mountains'],['forests','Forests'],['flora','Flora'],['fauna','Fauna'],['lakes','Lakes'],['coastline','Coastline']].map(([id, label]) => ({
+        label, on: !!s.topics[id], ...opt(!!s.topics[id]),
+        toggle: () => this.setState({ topics: { ...this.state.topics, [id]: !this.state.topics[id] } })
+      })),
+      dim: s.dim,
+      onDim: (e) => this.setState({ dim: Number(e.target.value) }),
+      blur: s.blur,
+      onBlur: (e) => this.setState({ blur: Number(e.target.value) }),
+      surfaces: SURF.map(([id, label, spec, bg, filter, edge]) => ({
+        label, spec, bg, filter, edge, on: s.surface === id,
+        border: s.surface === id ? accent : 'rgba(255,255,255,0.14)',
+        weight: s.surface === id ? 600 : 500,
+        pick: () => this.setState({ surface: id })
+      })),
+      layouts: [['center','Centred', '32%', false],['columns','Side columns', '32%', true],['minimal','Minimal', '8%', false]].map(([id, label, cx, side]) => ({
+        label, cx, side, on: s.layout === id,
+        border: s.layout === id ? accent : 'rgba(255,255,255,0.14)',
+        weight: s.layout === id ? 600 : 500,
+        pick: () => this.setState({ layout: id })
+      })),
+      widgets: [
+        ['clock','Clock & date','Centre · 24-hour'],
+        ['timer','Focus tab','Top left · 25 / 5 / 15 min'],
+        ['calendar','Calendar strip','Bottom · Google Calendar connected'],
+        ['tasks','Tasks on the selected date','Saved in this browser'],
+        ['quote','Daily quote','Off']
+      ].map(([id, label, meta]) => ({
+        label, meta, on: !!s.widgets[id],
+        track: s.widgets[id] ? accent : 'rgba(255,255,255,0.22)',
+        justify: s.widgets[id] ? 'flex-end' : 'flex-start',
+        toggle: () => this.setState({ widgets: { ...this.state.widgets, [id]: !this.state.widgets[id] } })
+      })),
+      accents: [['#1D6FFF','Electric blue'],['#E6F1FF','Sky blue'],['#FFFFFF','White']].map(([hex, label]) => ({
+        hex, label, on: s.accent === hex,
+        ring: s.accent === hex ? '#FFFFFF' : 'rgba(255,255,255,0.14)',
+        pick: () => this.setState({ accent: hex })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
