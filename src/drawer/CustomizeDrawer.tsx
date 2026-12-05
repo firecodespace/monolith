@@ -19,6 +19,7 @@ import {
 } from '../lib/settings';
 import { coverRect } from '../lib/viewport';
 import { currentPhoto, photoNatural } from '../photos/engine';
+import { effectiveClockColor, photoPalette } from '../photos/autoColor';
 import { CloseIcon } from '../ui/icons';
 import { CalendarPanel } from './CalendarPanel';
 import { PhotoSourceSetup } from './PhotoSetup';
@@ -38,6 +39,7 @@ const WIDGETS: [WidgetId, string, string][] = [
   ['date', 'Date', 'Top left, Default layout'],
   ['calendar', 'Week strip', 'Bottom edge'],
 ];
+const HOURS = [['24', '24-hour'], ['12', '12-hour']] as const;
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 const pct = (v: number) => `${v}%`;
 
@@ -56,6 +58,7 @@ export function CustomizeDrawer({ open, onClose }: { open: boolean; onClose: () 
 
   const color = clockColor(s);
   const style = s.clock.style;
+  const pal = photoPalette.value;
 
   return (
     <div class="drawer-root" data-open={open || undefined} inert={!open}>
@@ -73,11 +76,14 @@ export function CustomizeDrawer({ open, onClose }: { open: boolean; onClose: () 
             <div class="cards-3" role="radiogroup" aria-label="Clock style">
               {STYLE_NAMES.map(([id, label]) => (
                 <button key={id} type="button" role="radio" class="card" aria-checked={style === id} onClick={() => set((x) => ({ ...x, clock: { ...x.clock, style: id } }))}>
-                  <StylePreview style={id} color={s.clock.colors[id]} />
+                  <StylePreview style={id} color={effectiveClockColor(s, id)} />
                   <span class="card-label">{label}</span>
                 </button>
               ))}
             </div>
+            <Field label="Time format">
+              <Segmented label="Time format" options={HOURS} current={s.clock.hour12 ? '12' : '24'} onPick={(v) => set((x) => ({ ...x, clock: { ...x.clock, hour12: v === '12' } }))} />
+            </Field>
             <Slider id="clock-size" label="Size" value={s.clock.size} min={60} max={140} step={5} format={pct} onInput={(v) => set((x) => ({ ...x, clock: { ...x.clock, size: v } }))} />
           </Panel>
 
@@ -87,7 +93,8 @@ export function CustomizeDrawer({ open, onClose }: { open: boolean; onClose: () 
                 label="Clock colour"
                 presets={CLOCK_PALETTES[style]}
                 value={color}
-                onPick={(hex) => set((x) => ({ ...x, clock: { ...x.clock, colors: { ...x.clock.colors, [x.clock.style]: hex } } }))}
+                auto={{ on: s.auto.clock, color: pal?.clock[style] ?? null, onPick: () => set((x) => ({ ...x, auto: { ...x.auto, clock: true } })) }}
+                onPick={(hex) => set((x) => ({ ...x, auto: { ...x.auto, clock: false }, clock: { ...x.clock, colors: { ...x.clock.colors, [x.clock.style]: hex } } }))}
               />
             </Field>
             <Slider id="clock-opacity" label="Opacity" value={s.clock.opacity} min={20} max={100} step={5} format={pct} onInput={(v) => set((x) => ({ ...x, clock: { ...x.clock, opacity: v } }))} />
@@ -176,7 +183,13 @@ export function CustomizeDrawer({ open, onClose }: { open: boolean; onClose: () 
           <CalendarPanel />
 
           <Panel title="Accent">
-            <ColorPicker label="Accent colour" presets={ACCENT_PRESETS} value={s.accent} onPick={(hex) => set((x) => ({ ...x, accent: hex }))} />
+            <ColorPicker
+              label="Accent colour"
+              presets={ACCENT_PRESETS}
+              value={s.accent}
+              auto={{ on: s.auto.accent, color: pal?.accent ?? null, onPick: () => set((x) => ({ ...x, auto: { ...x.auto, accent: true } })) }}
+              onPick={(hex) => set((x) => ({ ...x, accent: hex, auto: { ...x.auto, accent: false } }))}
+            />
           </Panel>
         </div>
 
@@ -220,13 +233,13 @@ function StylePreview({ style, color }: { style: ClockStyle; color: string }) {
   const s = settings.value;
   const pn = photoNatural.value;
   const src = currentPhoto.value.src;
-  const fontSize = Math.max(18, size.h * 0.5);
-  const paint = clockPaint({ style, color, opacity: s.clock.opacity, shadow: s.clock.shadow, glow: s.clock.glow, dim: 0, fontSize });
+  const fontSize = Math.max(18, size.h * 0.56);
+  const paint = clockPaint({ style, color, opacity: s.clock.opacity, shadow: s.clock.shadow, glow: s.clock.glow, dim: 0, scrim: 0.2, fontSize });
   const r = pn && pn.src === src ? coverRect(size.w, size.h, pn.w, pn.h, 0.5, 0.5) : null;
   return (
     <span ref={ref} class="style-preview" style={{ backgroundImage: `url("${src}")` }}>
       {size.w > 0 && (
-        <GlassText text="18:49" fontSize={fontSize} style={style} paint={paint} width={size.w} height={size.h} backdrop={r ? { url: src, ...r } : null} />
+        <GlassText text={s.clock.hour12 ? "6:49" : "18:49"} fontSize={fontSize} style={style} paint={paint} width={size.w} height={size.h} backdrop={r ? { url: src, ...r } : null} />
       )}
     </span>
   );

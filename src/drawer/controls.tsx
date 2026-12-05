@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { CheckIcon } from '../ui/icons';
+import { CheckIcon, SparkleIcon } from '../ui/icons';
 
 export function Panel(p: { title: string; hint?: string; children: ComponentChildren }) {
   return (
@@ -88,29 +88,55 @@ export function Toggle(p: { label: string; meta?: string; on: boolean; onChange:
   );
 }
 
-/** Preset swatches plus a custom colour well (native picker). */
-export function ColorPicker(p: { label: string; presets: { hex: string; name: string }[]; value: string; onPick: (hex: string) => void }) {
+/**
+ * Preset swatches + a native colour input. With `auto`, a first swatch
+ * derives the colour from the current photo; picking anything else turns it off.
+ */
+export function ColorPicker(p: {
+  label: string;
+  presets: { hex: string; name: string }[];
+  value: string;
+  onPick: (hex: string) => void;
+  auto?: { on: boolean; color: string | null; onPick: () => void };
+}) {
+  const autoOn = !!p.auto?.on;
   const isPreset = p.presets.some((c) => c.hex.toUpperCase() === p.value.toUpperCase());
   return (
-    <div class="swatches" role="radiogroup" aria-label={p.label}>
-      {p.presets.map((c) => {
-        const on = c.hex.toUpperCase() === p.value.toUpperCase();
-        return (
-          <button key={c.hex} type="button" role="radio" class="swatch" aria-checked={on} aria-label={c.name} title={c.name} onClick={() => p.onPick(c.hex)}>
-            <span style={{ background: c.hex }}>{on && <CheckIcon />}</span>
+    <>
+      <div class="swatches" role="radiogroup" aria-label={p.label}>
+        {p.auto && (
+          <button
+            type="button"
+            role="radio"
+            class="swatch swatch-auto"
+            aria-checked={autoOn}
+            aria-label="Auto, from the photo"
+            title="Auto: matched to each photo"
+            onClick={p.auto.onPick}
+          >
+            <span style={p.auto.color ? { '--auto': p.auto.color } : undefined}>{autoOn ? <CheckIcon /> : <SparkleIcon />}</span>
           </button>
-        );
-      })}
-      <label class="swatch swatch-custom" aria-checked={!isPreset} title="Custom colour" data-custom={!isPreset || undefined}>
-        <span style={!isPreset ? { background: p.value } : undefined}>{!isPreset && <CheckIcon />}</span>
-        <input
-          type="color"
-          aria-label={`Custom ${p.label.toLowerCase()}`}
-          value={p.value.toLowerCase()}
-          onInput={(e) => p.onPick((e.target as HTMLInputElement).value.toUpperCase())}
-        />
-      </label>
-    </div>
+        )}
+        {p.presets.map((c) => {
+          const on = !autoOn && c.hex.toUpperCase() === p.value.toUpperCase();
+          return (
+            <button key={c.hex} type="button" role="radio" class="swatch" aria-checked={on} aria-label={c.name} title={c.name} onClick={() => p.onPick(c.hex)}>
+              <span style={{ background: c.hex }}>{on && <CheckIcon />}</span>
+            </button>
+          );
+        })}
+        <label class="swatch swatch-custom" aria-checked={!autoOn && !isPreset} title="Custom colour" data-custom={(!autoOn && !isPreset) || undefined}>
+          <span style={!autoOn && !isPreset ? { background: p.value } : undefined}>{!autoOn && !isPreset && <CheckIcon />}</span>
+          <input
+            type="color"
+            aria-label={`Custom ${p.label.toLowerCase()}`}
+            value={p.value.toLowerCase()}
+            onInput={(e) => p.onPick((e.target as HTMLInputElement).value.toUpperCase())}
+          />
+        </label>
+      </div>
+      {autoOn && <p class="swatch-note">Matched to each photo{p.auto?.color ? '' : ' once it loads'}.</p>}
+    </>
   );
 }
 

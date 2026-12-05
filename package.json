@@ -10,7 +10,9 @@
     "watch": "vite build --watch --mode development",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "icons": "node scripts/gen-icons.mjs"
+    "icons": "node scripts/gen-icons.mjs",
+    "setup": "node scripts/setup.mjs",
+    "package": "node scripts/package.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -27,5 +29,6 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
-  }
+  },
+  "license": "MIT"
 }

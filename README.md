@@ -1,101 +1,143 @@
-# Monolith — New Tab workspace
+# Monolith — New Tab
 
-A Chrome (Manifest V3) extension that replaces the New Tab page with a calm,
-customizable workspace: a big clock, a focus timer, and your week at a glance
-over a full-bleed photo. The design source of truth lives in
-[`docs/handoff/`](docs/handoff/HANDOFF.md).
+A calm, customizable New Tab page for Chrome. A liquid-glass clock floats over a
+beautiful photo, your week from Google Calendar sits along the bottom, and
+everything else stays out of the way.
 
-## Quick start
+- **Clock in three materials:** real refractive **liquid glass**, **frosted glass** or **solid**,
+  in any colour (each colour is adapted to suit the material), any size, 12 or 24 hour.
+- **Auto colour:** accent and clock colour can follow each photo, picked by a perceptual palette algorithm.
+- **Backgrounds:** a built-in photo, **Unsplash**, **Pexels** or **your own uploads**, by topic,
+  changing every tab, hourly or daily.
+- **Your week:** Google Calendar events on a 7-day strip with a timeline for today.
+- **Layouts:** Default, Minimal (clock + week) and Compact (small clock + date rail).
+- **Private by design:** no servers, no analytics. Settings live in your browser.
+- **Light:** about 20 kB of JavaScript (gzip), fonts bundled, works offline.
+
+---
+
+## Install
+
+### Option A: download a release (2 minutes, no tools needed)
+
+1. Download `monolith-x.y.z.zip` from the [Releases](../../releases) page and unzip it.
+2. Open `chrome://extensions`, turn on **Developer mode** (top right).
+3. Click **Load unpacked** and pick the unzipped folder. Open a new tab.
+
+Release builds include everything except Google Calendar, because Google sign-in
+needs an OAuth client tied to *your* copy of the extension. If you want your
+calendar, use Option B.
+
+### Option B: build your own copy (10 minutes, needed for Google Calendar)
+
+You need [Node.js](https://nodejs.org) 20 or newer and Git.
 
 ```bash
+git clone <this repository's URL> monolith
+cd monolith
 npm install
-npm run build        # typecheck + production build into dist/
+npm run setup     # pins your extension ID and creates .env.local
+npm run build     # outputs dist/
 ```
 
-Load it in Chrome: `chrome://extensions` → enable **Developer mode** →
-**Load unpacked** → select `dist/`. Open a new tab.
+Then in `chrome://extensions` → **Developer mode** → **Load unpacked** → pick `dist/`.
+The ID on the card should match the one `npm run setup` printed.
+
+**Connect Google Calendar:** follow [docs/GOOGLE_CALENDAR.md](docs/GOOGLE_CALENDAR.md)
+(create a free Google Cloud OAuth client, paste its ID into `.env.local`, rebuild).
+
+**Photos from Unsplash or Pexels:** open **Customize** (top-right icon) → **Background**,
+pick a source and paste a free API key. Details in [docs/PHOTOS.md](docs/PHOTOS.md).
+
+> Works in Chrome, Edge, Brave, Arc and other Chromium browsers. Google sign-in outside
+> Chrome needs one extra OAuth client; see the calendar guide.
+
+### Updating
+
+```bash
+git pull
+npm install
+npm run build
+```
+
+Then click the reload icon on the extension card. Your settings are kept.
+
+---
+
+## Using it
+
+Everything is in **Customize** (the sliders icon, top right). One scrolling panel:
+
+| Panel | What you can change |
+| --- | --- |
+| **Clock** | Liquid glass / Frosted / Solid, 24 h or 12 h, size |
+| **Colour and effects** | Colour (Auto from the photo, presets per style, or any colour), opacity, shadow, glow, backing plate |
+| **Layout** | Default, Minimal, Compact |
+| **Background** | Source, topics, how often it changes, dim |
+| **Widgets** | Surface material for panels, blur, show or hide clock, date and week |
+| **Google Calendar** | Sign in, sync now, disconnect |
+| **Accent** | Highlight colour for today and events: Auto from the photo, presets, or any colour |
+
+Settings sync across your computers through your Chrome profile. Uploaded photos
+and API keys stay on the device where you added them.
+
+---
+
+## Make it yours
+
+The code is small and built to be changed. Start with
+[docs/CUSTOMIZING.md](docs/CUSTOMIZING.md): where the colours, fonts, layouts,
+photo topics and clock materials live, and how to add a widget.
+
+```bash
+npm run dev       # live preview at http://localhost:5173/newtab.html (mock data)
+npm run watch     # rebuilds dist/ on save; reload the extension to test chrome.* APIs
+npm test          # unit tests
+```
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Vite dev server with HMR. Open <http://localhost:5173/newtab.html>. Runs outside the extension: storage falls back to `localStorage`, there are no alarms or notifications. Fastest loop for UI work. |
-| `npm run watch` | Rebuilds `dist/` on every change (unminified, with sourcemaps). Hit reload on the extension card, then open a new tab. Use this for anything that touches `chrome.*`. |
-| `npm test` | Vitest unit tests for the pure logic (timer, week layout, settings). |
-| `npm run typecheck` | `tsc --noEmit`, strict. |
-| `npm run icons` | Regenerates `public/icons/*.png` (no dependencies). |
+| `npm run setup` | Creates `.keys/monolith.pem` and `.env.local`, prints your extension ID |
+| `npm run build` | Typecheck + production build into `dist/` |
+| `npm run dev` | Vite dev server with hot reload, runs outside the extension with sample events |
+| `npm run watch` | Development build of `dist/` on every save |
+| `npm test` | Vitest unit tests |
+| `npm run package` | Zips `dist/` into `release/` (refuses builds that contain your personal keys) |
+| `npm run icons` | Regenerates the PNG icons |
 
-## Tech stack, and why
-
-| Choice | Why |
-| --- | --- |
-| **Manifest V3** | Required for Chrome Web Store, and the only supported model going forward. `chrome_url_overrides.newtab` swaps the page. |
-| **Vite** | Fast dev server plus a Rollup build that gives us exactly two entries (`newtab.html`, `background.js`) and zero inline scripts, so we stay inside MV3's default CSP with no `unsafe-*` exceptions. No extension-specific plugin: the manifest is a static file in `public/`, which is one less moving part to break across Vite majors. |
-| **Preact + @preact/signals** | The handoff suggested vanilla TS. The widgets are stateful UI (drawer with ~30 controls, a timeline, a timer), and hand-writing DOM diffing for that costs more than the ~5 kB gzip Preact does. Signals give fine-grained updates: the clock ticks once a minute without re-rendering the drawer, and theme changes are CSS-variable writes, not re-renders. The whole page JS is ~16 kB gzip. |
-| **TypeScript (strict, `noUncheckedIndexedAccess`)** | Settings and calendar data cross trust boundaries (sync storage, Google APIs). Types plus runtime `normalize()` at every boundary mean bad stored data can't break the page. |
-| **Fontsource (self-hosted fonts)** | Nunito / Inter / Space Grotesk (variable) and DM Mono ship inside the extension: no remote CSS (MV3 CSP), no network on New Tab, works offline. Unicode-range subsets mean only Latin is ever loaded. |
-| **chrome.storage.sync / .local** | Settings roam with the Chrome profile (`sync`, debounced to respect its write quota). Timer and caches are device-local (`local`). |
-| **Vitest** | The interesting logic (timer maths, timeline lane layout, settings migration) is written as pure functions and tested without a browser. |
-
-## Architecture
+## How it works
 
 ```
 src/
-  newtab/        main.tsx (boot), App.tsx (shell), styles.css
-  widgets/       Clock, FocusTab, WeekStrip + weekLayout.ts (pure layout engine)
-  drawer/        CustomizeDrawer: every setting, writes through updateSettings()
-  calendar/      CalendarProvider interface, mock provider, events store
-  lib/
-    storage.ts   chrome.storage wrapper with localStorage fallback for `vite dev`
-    settings.ts  schema, defaults, normalize(), signal store, sync + snapshot
-    theme.ts     surface materials, clock styles, accent ink -> CSS variables
-    timer.ts     pure focus-timer state machine (timestamp-based)
-    timerStore.ts  timer signal, persistence, chrome.alarms scheduling
-    time.ts      shared minute clock, date helpers
-  background/    MV3 service worker: fires the end-of-session notification
+  newtab/      boot (main.tsx), page shell (App.tsx), styles.css
+  widgets/     Clock, DateBlock, WeekStrip (+ pure lane layout), Backdrop
+  clock/       liquid-glass renderer: SDF lens maps (maps.ts), colour→material (paint.ts), SVG filter (GlassText.tsx)
+  drawer/      Customize panel and its controls
+  photos/      Unsplash + Pexels providers, uploads (IndexedDB), rotation engine
+  calendar/    Google sign-in, sync and cache, mock data
+  background/  service worker: refreshes the calendar every 15 minutes
+  lib/         settings (schema + migration), storage, colour, time, viewport
+manifest.config.ts   manifest.json is generated at build time from this + .env.local
 ```
 
-Decisions worth knowing about:
+- **Stack:** Manifest V3, Vite, TypeScript (strict), Preact + signals, Vitest. No runtime
+  dependencies beyond Preact and self-hosted fonts.
+- **Liquid glass:** the time is rendered to a canvas, turned into a distance field, and
+  used to build a displacement map with a real convex-lens profile and Snell refraction,
+  plus chromatic aberration and a specular rim. An SVG filter bends the actual photo
+  behind the digits. No WebGL, no per-frame work: maps are rebuilt only when the time changes.
+- **Fail-safe:** every widget has its own error boundary; stored data is validated on read;
+  the page paints instantly from a local snapshot and never waits on the network; photo
+  and calendar failures fall back to the last good result.
 
-- **No flash on new tab.** `chrome.storage` is async, so the page boots from a
-  synchronous `localStorage` snapshot of the last settings, paints, then
-  reconciles with `storage.sync`. The New Tab opens already themed.
-- **The timer stores `endsAt`, not a counter.** Every tab, and the service
-  worker, derives the same remaining time from one timestamp. It survives
-  closing tabs, the service worker being killed, and sleep. A `chrome.alarms`
-  alarm fires the notification even when no New Tab is open.
-- **One minute-aligned clock for the whole page.** No per-second work unless
-  the focus timer is running.
-- **Widgets read state, never fetch it.** The week strip only knows
-  `CalendarProvider`. Google Calendar plugs in without touching the UI; so
-  could an ICS feed later.
-- **Theme = CSS custom properties** on `<html>` (`--accent`, `--surf-*`, …).
+## Privacy
 
-## Status
+Monolith has no server and collects nothing. See [PRIVACY.md](PRIVACY.md).
 
-**Milestone 1 — done (this commit)**
-- Pixel port of `Main.dc.html`: photo + scrim + dim, focus tab, clock (liquid /
-  frosty / solid), date line, 7-day week strip with expanding day timeline,
-  lanes, now line, past/live/upcoming states (sample events).
-- Customize drawer from `Menu.dc.html`, all tabs. Live and persisted: clock
-  style / colour / opacity, dim, surface material, blur, accent, widget
-  toggles. Escape and scrim close it; focus moves in and back.
-- Focus timer persisted across tabs, with an alarm and notification.
+## Contributing
 
-**Milestone 2 — backgrounds**
-- Unsplash provider (`/photos/random`, topics from settings), next-image
-  prefetch into Cache Storage so tabs open instantly, refresh policy (every
-  tab / hourly / daily), the "Next photo" button, hover-only attribution and
-  the download-tracking ping per Unsplash guidelines. API key from an options
-  page, never in the repo. Bundled photo stays as the offline fallback.
-- "My uploads": images stored in IndexedDB. Pexels behind the same provider
-  interface.
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Milestone 3 — Google Calendar**
-- `chrome.identity.getAuthToken` with `calendar.readonly`, `events.list` on
-  the primary calendar for the 7-day window, cached in `storage.local`, polled
-  every ~5 min via `chrome.alarms`. Needs a pinned extension `key` in the
-  manifest and an OAuth client ID in Google Cloud.
+## License
 
-**Milestone 4 — modular layout**
-- Widget registry and the grid editor ("Edit layout — drag & resize"),
-  layout presets (Centred / Side columns / Minimal; Minimal currently hides
-  the date line), plus new widgets: shortcuts, to-dos, daily quote.
+[MIT](LICENSE). Bundled photo and fonts keep their own licences (Unsplash licence, SIL OFL).

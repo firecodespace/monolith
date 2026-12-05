@@ -184,7 +184,7 @@ async function doSync(force: boolean) {
   const provider = PROVIDERS[source];
   const key = keyFor(source);
   if (!key) {
-    photoStatus.value = { kind: 'missing-key', message: `Add a ${provider.label} API key to load photos.` };
+    photoStatus.value = { kind: 'missing-key', message: `Add your ${provider.label} API key to load photos.` };
     await show(state.current?.source === source ? state.current : BUNDLED);
     return;
   }

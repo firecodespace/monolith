@@ -42,6 +42,8 @@ export interface PaintInput {
   glow: number; // 0–100
   dim: number; // 0–70
   fontSize: number;
+  /** Darkening the page applies over the photo behind the clock (centre scrim). */
+  scrim?: number;
 }
 
 export const CLOCK_WEIGHT: Record<ClockStyle, number> = { liquid: 800, frost: 700, solid: 600 };
@@ -51,19 +53,21 @@ export function clockPaint(p: PaintInput): ClockPaint {
   const L = luminance(p.color);
   const sat = saturation(p.color);
   const dark = L < 0.12;
-  const dimFactor = 1 - (p.dim / 100) * 0.55; // keep the glass in step with the dimmed photo
+  // The page darkens the photo behind the clock (centre scrim ≈ 38%, plus the
+  // Dim slider). Glass must refract what is actually visible, or it glows.
+  const seen = (1 - (p.scrim ?? 0.38)) * (1 - p.dim / 100);
 
   let paint: ClockPaint;
   if (p.style === 'liquid') {
     const clear = L > 0.8 && sat < 0.15;
     paint = {
       weight: CLOCK_WEIGHT.liquid,
-      refraction: 0.34 * F,
-      chroma: 0.07,
-      preBlur: 0.4 + F * 0.004,
-      saturate: 1.35,
-      brightness: (dark ? 0.78 : 1.06) * dimFactor,
-      lift: dark ? 0 : 0.025,
+      refraction: 0.42 * F,
+      chroma: 0.08,
+      preBlur: 0.3 + F * 0.003,
+      saturate: 1.08,
+      brightness: (dark ? 0.8 : 1.12) * seen,
+      lift: dark ? 0 : 0.035,
       tint: p.color,
       tintAlpha: dark ? 0.42 : clear ? 0.05 : 0.12 + 0.18 * sat,
       fill: null,
@@ -79,7 +83,7 @@ export function clockPaint(p: PaintInput): ClockPaint {
       chroma: 0,
       preBlur: 0.075 * F,
       saturate: 1.15,
-      brightness: (dark ? 0.7 : 1.1) * dimFactor,
+      brightness: (dark ? 0.75 : 1.3) * seen,
       lift: dark ? 0 : 0.07,
       tint: dark ? p.color : mix(p.color, '#FFFFFF', 0.25),
       tintAlpha: dark ? 0.5 : 0.3,

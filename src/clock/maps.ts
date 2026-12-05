@@ -193,7 +193,9 @@ export async function buildGlassMaps(req: MapRequest): Promise<GlassMaps> {
   const dist = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) dist[i] = cov[i]! > 0 ? Math.max(0, Math.sqrt(grid[i]!) - 0.5 + (cov[i]! - 0.5)) : 0;
 
-  const bevel = 0.058 * F * s; // rim width; ≈ half the stem of Nunito Bold
+  // Rim width. Narrower than half the stem, so each stroke keeps a flat, clear
+  // window in the middle and the lensing lives at the edges, as with real glass.
+  const bevel = (style === 'liquid' ? 0.046 : 0.058) * F * s;
   const light2 = (() => {
     const lx = -0.35, ly = -1;
     const l = Math.hypot(lx, ly);

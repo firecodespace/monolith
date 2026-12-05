@@ -10,12 +10,13 @@ const SURFACES: Record<SurfaceKind, { bg: string; filter: (blur: number) => stri
 };
 
 /** CSS custom properties applied on <html>; every surface/accent rule reads these. */
-export function themeVars(s: Settings): Record<string, string> {
+/** `accent` is the effective accent (may come from the photo palette). */
+export function themeVars(s: Settings, accent = s.accent): Record<string, string> {
   const surf = SURFACES[s.surface.kind];
   return {
-    '--accent': s.accent,
-    '--accent-ink': inkOn(s.accent),
-    '--accent-soft': rgba(s.accent, 0.18),
+    '--accent': accent,
+    '--accent-ink': inkOn(accent),
+    '--accent-soft': rgba(accent, 0.18),
     '--surf-bg': surf.bg,
     '--surf-filter': surf.filter(s.surface.blur),
     '--surf-border': surf.border,

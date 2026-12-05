@@ -50,7 +50,7 @@ function KeySetup({ id }: { id: 'unsplash' | 'pexels' }) {
       <p class="note">
         Free key, stored only in this browser.{' '}
         <a href={p.keyUrl} target="_blank" rel="noopener noreferrer">
-          Get a {p.label} key <ExternalIcon />
+          Get your {p.label} key <ExternalIcon />
         </a>
       </p>
       {status.kind !== 'ok' && <p class="note note-warn" role="status">{status.message}</p>}

@@ -58,6 +58,8 @@ export interface Settings {
   /** Schema version. v1 → v2 migration lives in normalize(). */
   v: 2;
   accent: string;
+  /** Derive accent / clock colour from the current photo (see lib/palette.ts). */
+  auto: { accent: boolean; clock: boolean };
   clock: {
     style: ClockStyle;
     /** Colour per style, so switching style restores what you picked for it. */
@@ -67,6 +69,7 @@ export interface Settings {
     shadow: number; // 0–100
     glow: number; // 0–100
     plate: boolean; // glass plate behind the clock
+    hour12: boolean; // 12-hour clock (no leading zero) vs 24-hour
   };
   photo: { source: PhotoSource; topics: Topic[]; refresh: PhotoRefresh; dim: number };
   surface: { kind: SurfaceKind; blur: number };
@@ -79,6 +82,7 @@ export const SURFACE_DEFAULT_BLUR: Record<SurfaceKind, number> = { frost: 24, di
 export const DEFAULT_SETTINGS: Settings = {
   v: 2,
   accent: '#1D6FFF',
+  auto: { accent: false, clock: false },
   clock: {
     style: 'liquid',
     colors: { liquid: '#FFFFFF', frost: '#FFFFFF', solid: '#FFFFFF' },
@@ -87,6 +91,7 @@ export const DEFAULT_SETTINGS: Settings = {
     shadow: 40,
     glow: 0,
     plate: false,
+    hour12: false,
   },
   photo: { source: 'bundled', topics: ['mountains', 'forests', 'lakes'], refresh: 'daily', dim: 20 },
   surface: { kind: 'frost', blur: 24 },
@@ -124,6 +129,7 @@ export function normalize(raw: unknown): Settings {
   return {
     v: 2,
     accent: hex(r.accent, d.accent),
+    auto: { accent: bool(r.auto?.accent, d.auto.accent), clock: bool(r.auto?.clock, d.auto.clock) },
     clock: {
       style,
       colors: {
@@ -136,6 +142,7 @@ export function normalize(raw: unknown): Settings {
       shadow: num(clock.shadow, 0, 100, d.clock.shadow),
       glow: num(clock.glow, 0, 100, d.clock.glow),
       plate: bool(clock.plate, d.clock.plate),
+      hour12: bool(clock.hour12, d.clock.hour12),
     },
     photo: {
       source: oneOf(photo.source === 'mine' ? 'uploads' : photo.source, ['bundled', 'unsplash', 'pexels', 'uploads'] as const, d.photo.source),
@@ -196,7 +203,10 @@ function persist(s: Settings) {
   }, WRITE_DEBOUNCE_MS);
 }
 
+let touched = false; // a change made before storage finished loading wins over the stored copy
+
 export function updateSettings(fn: (s: Settings) => Settings) {
+  touched = true;
   const next = normalize(fn(settings.value));
   settings.value = next;
   persist(next);
@@ -209,7 +219,7 @@ export function resetSettings() {
 export async function initSettings() {
   try {
     const stored = await read<unknown>('sync', KEY);
-    if (stored !== undefined) {
+    if (stored !== undefined && !touched) {
       const s = normalize(stored);
       settings.value = s;
       snapshot(s);

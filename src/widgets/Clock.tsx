@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { GlassText, type Backdrop } from '../clock/GlassText';
 import { clockPaint } from '../clock/paint';
-import { clockColor, settings } from '../lib/settings';
-import { DAY_NAME, MONTH, minuteNow, pad2 } from '../lib/time';
+import { settings } from '../lib/settings';
+import { effectiveClockColor } from '../photos/autoColor';
+import { DAY_NAME, MONTH, formatTime, minuteNow } from '../lib/time';
 import { coverRect, viewport } from '../lib/viewport';
 import { currentPhoto, photoNatural } from '../photos/engine';
 
@@ -35,7 +36,7 @@ export function Clock({ compact }: { compact: boolean }) {
   const fontSize = clockBaseSize(vp.w, vp.h) * (s.clock.size / 100) * (compact ? 0.62 : 1);
   const paint = clockPaint({
     style: s.clock.style,
-    color: clockColor(s),
+    color: effectiveClockColor(s),
     opacity: s.clock.opacity,
     shadow: s.clock.shadow,
     glow: s.clock.glow,
@@ -51,7 +52,7 @@ export function Clock({ compact }: { compact: boolean }) {
     backdrop = { url: src, x: r.x - box.x, y: r.y - box.y, w: r.w, h: r.h };
   }
 
-  const text = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+  const text = formatTime(now, s.clock.hour12);
   const plate = s.clock.plate && glyph;
   const px = fontSize * 0.16;
   const py = fontSize * 0.1;

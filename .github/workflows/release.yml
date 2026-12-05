@@ -1,0 +1,31 @@
+name: Release
+
+# Push a tag like v0.2.0 (matching package.json "version") to publish a zip.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      # No .env.local here, so the zip has no keys or OAuth client: safe to share.
+      - run: npm run package
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/*.zip \
+            --title "Monolith $GITHUB_REF_NAME" \
+            --generate-notes

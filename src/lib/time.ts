@@ -5,6 +5,12 @@ export const DOW_SHORT = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as co
 export const DAY_NAME = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
 export const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as const;
 
+/** "19:40" (24h) or "7:40" (12h, no leading zero, like most 12-hour clocks). */
+export function formatTime(d: Date, hour12: boolean): string {
+  const h = d.getHours();
+  return hour12 ? `${h % 12 || 12}:${pad2(d.getMinutes())}` : `${pad2(h)}:${pad2(d.getMinutes())}`;
+}
+
 export const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 

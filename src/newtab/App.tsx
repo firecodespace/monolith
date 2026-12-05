@@ -10,7 +10,8 @@ import { WeekStrip } from '../widgets/WeekStrip';
 
 export function App() {
   const s = settings.value;
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  // dev only: ?drawer opens the drawer on load (screenshot testing)
+  const [drawerOpen, setDrawerOpen] = useState(() => import.meta.env.DEV && new URLSearchParams(location.search).has('drawer'));
   const opener = useRef<HTMLButtonElement>(null);
   const { layout, widgets } = s;
   const showDate = widgets.date && layout === 'default';
