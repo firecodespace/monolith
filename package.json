@@ -1,7 +1,7 @@
 {
   "name": "monolith-newtab",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "A customizable New Tab workspace for Chrome (Manifest V3).",
   "repository": {
