@@ -19,8 +19,8 @@ export default defineConfig(({ mode }) => ({
     assetsInlineLimit: 0,
     rollupOptions: {
       input: {
-        newtab: resolve(__dirname, 'newtab.html'),
-        background: resolve(__dirname, 'src/background/index.ts'),
+        newtab: resolve(import.meta.dirname, 'newtab.html'),
+        background: resolve(import.meta.dirname, 'src/background/index.ts'),
       },
       output: {
         entryFileNames: (chunk) =>

@@ -1,52 +1,112 @@
 import { signal } from '@preact/signals';
 import { read, watch, write } from './storage';
+import { isHex } from './color';
 
 export type ClockStyle = 'liquid' | 'frost' | 'solid';
 export type SurfaceKind = 'frost' | 'diffuse' | 'solid' | 'clear';
-export type PhotoSource = 'unsplash' | 'pexels' | 'mine';
+export type PhotoSource = 'bundled' | 'unsplash' | 'pexels' | 'uploads';
 export type PhotoRefresh = 'tab' | 'hourly' | 'daily';
-export type LayoutPreset = 'center' | 'columns' | 'minimal';
+export type LayoutPreset = 'default' | 'minimal' | 'compact';
 export type Topic = 'mountains' | 'forests' | 'flora' | 'fauna' | 'lakes' | 'coastline';
-export type WidgetId = 'clock' | 'timer' | 'calendar';
+export type WidgetId = 'clock' | 'date' | 'calendar';
 
-export const CLOCK_COLORS = ['#FFFFFF', '#E6F1FF', '#1D6FFF', '#202124'] as const;
-export const ACCENTS = ['#1D6FFF', '#E6F1FF', '#FFFFFF'] as const;
+export const CLOCK_STYLES: readonly ClockStyle[] = ['liquid', 'frost', 'solid'];
 export const TOPICS: readonly Topic[] = ['mountains', 'forests', 'flora', 'fauna', 'lakes', 'coastline'];
 
+/**
+ * Preset palettes per clock style. Each is tuned for its material: liquid
+ * glass reads as tinted glass, frost wants pale pastel tints, solid wants
+ * confident flat colours.
+ */
+export const CLOCK_PALETTES: Record<ClockStyle, { hex: string; name: string }[]> = {
+  liquid: [
+    { hex: '#FFFFFF', name: 'Clear' },
+    { hex: '#D8E8FF', name: 'Ice' },
+    { hex: '#A8E6FF', name: 'Aqua' },
+    { hex: '#FFC9DD', name: 'Rose' },
+    { hex: '#FFD89A', name: 'Amber' },
+    { hex: '#2A2D33', name: 'Smoke' },
+  ],
+  frost: [
+    { hex: '#FFFFFF', name: 'Snow' },
+    { hex: '#E6F1FF', name: 'Mist' },
+    { hex: '#E4DCFF', name: 'Lilac' },
+    { hex: '#D3F5E6', name: 'Mint' },
+    { hex: '#FFE1D2', name: 'Peach' },
+    { hex: '#3A3D44', name: 'Graphite' },
+  ],
+  solid: [
+    { hex: '#FFFFFF', name: 'White' },
+    { hex: '#E6F1FF', name: 'Sky' },
+    { hex: '#1D6FFF', name: 'Electric blue' },
+    { hex: '#FF6B5B', name: 'Coral' },
+    { hex: '#FFC542', name: 'Sun' },
+    { hex: '#202124', name: 'Charcoal' },
+  ],
+};
+
+export const ACCENT_PRESETS = [
+  { hex: '#1D6FFF', name: 'Electric blue' },
+  { hex: '#E6F1FF', name: 'Sky blue' },
+  { hex: '#FFFFFF', name: 'White' },
+  { hex: '#8B6CFF', name: 'Violet' },
+  { hex: '#2BC48A', name: 'Jade' },
+  { hex: '#FF7A59', name: 'Ember' },
+];
+
 export interface Settings {
-  /** Schema version, bumped when a migration is needed. */
-  v: 1;
+  /** Schema version. v1 → v2 migration lives in normalize(). */
+  v: 2;
   accent: string;
-  clock: { style: ClockStyle; color: string; opacity: number };
+  clock: {
+    style: ClockStyle;
+    /** Colour per style, so switching style restores what you picked for it. */
+    colors: Record<ClockStyle, string>;
+    opacity: number; // 20–100
+    size: number; // 60–140 (% of the responsive base size)
+    shadow: number; // 0–100
+    glow: number; // 0–100
+    plate: boolean; // glass plate behind the clock
+  };
   photo: { source: PhotoSource; topics: Topic[]; refresh: PhotoRefresh; dim: number };
   surface: { kind: SurfaceKind; blur: number };
   layout: LayoutPreset;
   widgets: Record<WidgetId, boolean>;
 }
 
-/** Default blur (px) for each surface material, from Surfaces.dc.html. */
 export const SURFACE_DEFAULT_BLUR: Record<SurfaceKind, number> = { frost: 24, diffuse: 48, solid: 0, clear: 6 };
 
 export const DEFAULT_SETTINGS: Settings = {
-  v: 1,
+  v: 2,
   accent: '#1D6FFF',
-  clock: { style: 'liquid', color: '#FFFFFF', opacity: 90 },
-  photo: { source: 'unsplash', topics: ['mountains', 'forests', 'lakes'], refresh: 'daily', dim: 20 },
+  clock: {
+    style: 'liquid',
+    colors: { liquid: '#FFFFFF', frost: '#FFFFFF', solid: '#FFFFFF' },
+    opacity: 100,
+    size: 100,
+    shadow: 40,
+    glow: 0,
+    plate: false,
+  },
+  photo: { source: 'bundled', topics: ['mountains', 'forests', 'lakes'], refresh: 'daily', dim: 20 },
   surface: { kind: 'frost', blur: 24 },
-  layout: 'center',
-  widgets: { clock: true, timer: true, calendar: true },
+  layout: 'default',
+  widgets: { clock: true, date: true, calendar: true },
 };
+
+export const clockColor = (s: Settings) => s.clock.colors[s.clock.style];
 
 const oneOf = <T>(v: unknown, allowed: readonly T[], fallback: T): T =>
   allowed.includes(v as T) ? (v as T) : fallback;
 const num = (v: unknown, min: number, max: number, fallback: number) =>
-  typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : fallback;
 const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
+const hex = (v: unknown, fallback: string) => (isHex(v) ? v.toUpperCase() : fallback);
 
 /**
- * Accept anything (old schema, partial object, hand-edited storage, garbage)
- * and return a valid Settings. Storage is an untrusted boundary: never let a
- * bad value crash the New Tab page.
+ * Accept anything (older schema, partial object, hand-edited storage, garbage)
+ * and return valid Settings. Storage is an untrusted boundary: a bad value must
+ * never break the New Tab page.
  */
 export function normalize(raw: unknown): Settings {
   const d = DEFAULT_SETTINGS;
@@ -55,19 +115,31 @@ export function normalize(raw: unknown): Settings {
   const photo = r.photo ?? {};
   const surface = r.surface ?? {};
   const widgets = r.widgets ?? {};
+  const style = oneOf(clock.style, CLOCK_STYLES, d.clock.style);
+  // v1 stored one `color`; carry it into the current style's slot.
+  const legacyColor = isHex(clock.color) ? clock.color : undefined;
+  const colors = clock.colors ?? {};
+  const legacyLayout: Record<string, LayoutPreset> = { center: 'default', columns: 'default' };
+
   return {
-    v: 1,
-    accent: oneOf(r.accent, ACCENTS, d.accent),
+    v: 2,
+    accent: hex(r.accent, d.accent),
     clock: {
-      style: oneOf(clock.style, ['liquid', 'frost', 'solid'] as const, d.clock.style),
-      color: oneOf(clock.color, CLOCK_COLORS, d.clock.color),
+      style,
+      colors: {
+        liquid: hex(colors.liquid ?? (style === 'liquid' ? legacyColor : undefined), d.clock.colors.liquid),
+        frost: hex(colors.frost ?? (style === 'frost' ? legacyColor : undefined), d.clock.colors.frost),
+        solid: hex(colors.solid ?? (style === 'solid' ? legacyColor : undefined), d.clock.colors.solid),
+      },
       opacity: num(clock.opacity, 20, 100, d.clock.opacity),
+      size: num(clock.size, 60, 140, d.clock.size),
+      shadow: num(clock.shadow, 0, 100, d.clock.shadow),
+      glow: num(clock.glow, 0, 100, d.clock.glow),
+      plate: bool(clock.plate, d.clock.plate),
     },
     photo: {
-      source: oneOf(photo.source, ['unsplash', 'pexels', 'mine'] as const, d.photo.source),
-      topics: Array.isArray(photo.topics)
-        ? TOPICS.filter((t) => photo.topics.includes(t))
-        : [...d.photo.topics],
+      source: oneOf(photo.source === 'mine' ? 'uploads' : photo.source, ['bundled', 'unsplash', 'pexels', 'uploads'] as const, d.photo.source),
+      topics: Array.isArray(photo.topics) ? TOPICS.filter((t) => photo.topics.includes(t)) : [...d.photo.topics],
       refresh: oneOf(photo.refresh, ['tab', 'hourly', 'daily'] as const, d.photo.refresh),
       dim: num(photo.dim, 0, 70, d.photo.dim),
     },
@@ -75,10 +147,10 @@ export function normalize(raw: unknown): Settings {
       kind: oneOf(surface.kind, ['frost', 'diffuse', 'solid', 'clear'] as const, d.surface.kind),
       blur: num(surface.blur, 0, 64, d.surface.blur),
     },
-    layout: oneOf(r.layout, ['center', 'columns', 'minimal'] as const, d.layout),
+    layout: oneOf(legacyLayout[r.layout] ?? r.layout, ['default', 'minimal', 'compact'] as const, d.layout),
     widgets: {
       clock: bool(widgets.clock, d.widgets.clock),
-      timer: bool(widgets.timer, d.widgets.timer),
+      date: bool(widgets.date, d.widgets.date),
       calendar: bool(widgets.calendar, d.widgets.calendar),
     },
   };
@@ -87,18 +159,18 @@ export function normalize(raw: unknown): Settings {
 // ---------------------------------------------------------------------------
 // Store
 //
-// chrome.storage is async, so on its own the first frame would render the
-// defaults and then "flash" to the user's theme. We mirror the last known
-// settings into localStorage (synchronous) and boot from that snapshot, then
-// reconcile with chrome.storage.sync, which stays the source of truth.
+// chrome.storage is async, so on its own the first frame would paint defaults
+// and then "flash" to the user's theme. The last known settings are mirrored
+// into localStorage (synchronous) and the page boots from that snapshot, then
+// reconciles with chrome.storage.sync, which stays the source of truth.
 
 const KEY = 'settings';
 const SNAPSHOT_KEY = 'monolith:settings-snapshot';
-const WRITE_DEBOUNCE_MS = 400; // storage.sync allows ~120 writes/min; sliders would blow through that.
+const WRITE_DEBOUNCE_MS = 400; // storage.sync allows ~120 writes/min; sliders would exceed it.
 
 function bootSnapshot(): Settings {
   try {
-    const raw = localStorage.getItem(SNAPSHOT_KEY);
+    const raw = globalThis.localStorage?.getItem(SNAPSHOT_KEY);
     return normalize(raw ? JSON.parse(raw) : undefined);
   } catch {
     return normalize(undefined);
@@ -119,7 +191,9 @@ let writeTimer: ReturnType<typeof setTimeout> | undefined;
 function persist(s: Settings) {
   snapshot(s);
   clearTimeout(writeTimer);
-  writeTimer = setTimeout(() => void write('sync', KEY, s), WRITE_DEBOUNCE_MS);
+  writeTimer = setTimeout(() => {
+    write('sync', KEY, s).catch((err) => console.warn('[settings] sync write failed', err));
+  }, WRITE_DEBOUNCE_MS);
 }
 
 export function updateSettings(fn: (s: Settings) => Settings) {
@@ -133,11 +207,15 @@ export function resetSettings() {
 }
 
 export async function initSettings() {
-  const stored = await read<unknown>('sync', KEY);
-  if (stored !== undefined) {
-    const s = normalize(stored);
-    settings.value = s;
-    snapshot(s);
+  try {
+    const stored = await read<unknown>('sync', KEY);
+    if (stored !== undefined) {
+      const s = normalize(stored);
+      settings.value = s;
+      snapshot(s);
+    }
+  } catch (err) {
+    console.warn('[settings] read failed, using snapshot', err);
   }
   watch<unknown>('sync', KEY, (v) => {
     const s = normalize(v);
