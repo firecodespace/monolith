@@ -4,14 +4,14 @@ import '@fontsource-variable/nunito';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
 import '@fontsource/dm-mono/400.css';
-import '@fontsource/dm-mono/500.css';
 import './styles.css';
 import { App } from './App';
 import { initSettings, settings } from '../lib/settings';
 import { themeVars } from '../lib/theme';
-import { initTimer } from '../lib/timerStore';
 import { startMinuteClock } from '../lib/time';
-import { refreshCalendar } from '../calendar/store';
+import { initCalendar } from '../calendar/store';
+import { initPhotos } from '../photos/engine';
+import { refreshUploadList } from '../photos/uploads';
 
 // Theme lives in CSS custom properties on <html>, so a settings change is a
 // handful of style writes, not a re-render of every widget.
@@ -23,7 +23,9 @@ effect(() => {
 startMinuteClock();
 render(<App />, document.getElementById('app')!);
 
-// Hydrate from chrome.storage after first paint (first paint uses the local snapshot).
-void initSettings();
-void initTimer();
-void refreshCalendar();
+// Everything below hydrates after first paint (which used local snapshots).
+// Each step is isolated: one failing must not stop the others.
+const safe = (name: string, p: Promise<unknown>) => p.catch((err) => console.error(`[init:${name}]`, err));
+void safe('settings', initSettings()).then(() => safe('photos', initPhotos()));
+void safe('calendar', initCalendar());
+void safe('uploads', refreshUploadList());

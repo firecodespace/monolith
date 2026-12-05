@@ -1,16 +1,20 @@
 import { useRef, useState } from 'preact/hooks';
 import { settings } from '../lib/settings';
 import { CustomizeDrawer } from '../drawer/CustomizeDrawer';
+import { Boundary } from '../ui/Boundary';
+import { SlidersIcon } from '../ui/icons';
+import { Backdrop, Credit } from '../widgets/Backdrop';
 import { Clock } from '../widgets/Clock';
-import { FocusTab } from '../widgets/FocusTab';
+import { DateBlock } from '../widgets/DateBlock';
 import { WeekStrip } from '../widgets/WeekStrip';
-import { RefreshIcon, SlidersIcon } from '../ui/icons';
-import fallbackPhoto from '../assets/mountain-wall.jpg';
 
 export function App() {
   const s = settings.value;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
+  const { layout, widgets } = s;
+  const showDate = widgets.date && layout === 'default';
+  const compact = layout === 'compact';
 
   const closeDrawer = () => {
     setDrawerOpen(false);
@@ -18,46 +22,43 @@ export function App() {
   };
 
   return (
-    <div class="app" data-layout={s.layout}>
-      <div class="backdrop" aria-hidden="true">
-        <img src={fallbackPhoto} alt="" decoding="async" fetchpriority="high" />
-        <div class="scrim" />
-        <div class="dim" />
-      </div>
+    <div class="app" data-layout={layout}>
+      <Boundary name="backdrop">
+        <Backdrop />
+      </Boundary>
 
       <div class="layout">
         <header class="top">
-          {s.widgets.timer ? <FocusTab /> : <span />}
-          <div class="top-actions">
-            <button
-              type="button"
-              class="icon-btn surface"
-              aria-label="Next background photo"
-              title="Photo sources arrive in the next milestone"
-              disabled
-            >
-              <RefreshIcon />
-            </button>
-            <button
-              ref={opener}
-              type="button"
-              class="customize-btn surface"
-              aria-label="Open customize menu"
-              aria-expanded={drawerOpen}
-              onClick={() => setDrawerOpen(true)}
-            >
-              <SlidersIcon />
-              Customize
-            </button>
-          </div>
+          <Boundary name="date">{showDate ? <DateBlock /> : <span />}</Boundary>
+          <button
+            ref={opener}
+            type="button"
+            class="icon-btn surface"
+            aria-label="Customize"
+            title="Customize"
+            aria-expanded={drawerOpen}
+            onClick={() => setDrawerOpen(true)}
+          >
+            <SlidersIcon />
+          </button>
         </header>
 
-        <main class="center">{s.widgets.clock && <Clock />}</main>
+        <main class="center">
+          <Boundary name="clock">{widgets.clock && <Clock compact={compact} />}</Boundary>
+        </main>
 
-        {s.widgets.calendar && <WeekStrip />}
+        <div class="credit-row">
+          <Boundary name="credit">
+            <Credit />
+          </Boundary>
+        </div>
+
+        <Boundary name="calendar">{widgets.calendar && <WeekStrip rail={compact} />}</Boundary>
       </div>
 
-      <CustomizeDrawer open={drawerOpen} onClose={closeDrawer} />
+      <Boundary name="drawer">
+        <CustomizeDrawer open={drawerOpen} onClose={closeDrawer} />
+      </Boundary>
     </div>
   );
 }
