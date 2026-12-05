@@ -35,7 +35,7 @@ calendar, use Option B.
 You need [Node.js](https://nodejs.org) 20 or newer and Git.
 
 ```bash
-git clone <this repository's URL> monolith
+git clone https://github.com/firecodespace/monolith.git
 cd monolith
 npm install
 npm run setup     # pins your extension ID and creates .env.local
