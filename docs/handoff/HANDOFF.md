@@ -1,4 +1,4 @@
-# New Tab Workspace — build handoff for Claude Code
+# New Tab Workspace — design handoff
 
 Build a **Chrome extension (Manifest V3)** that replaces the New Tab page with the design in `design/`. The design files are the source of truth for layout, colours, type, spacing and behaviour. Open them in a browser to look at them. They are written in a canvas-specific format (`<x-dc>`, `{{holes}}`, `<sc-for>`, `<sc-if>`), so **rebuild them as plain HTML/CSS/JS (or Vite + vanilla TS). Don't ship the format itself.**
 
@@ -45,6 +45,3 @@ Tabs: All · Clock · Photo · Style · Widgets. All settings persist in `chrome
 
 Use **Nunito** (clock and numerals), **Inter** (UI text) and **DM Mono** (small uppercase labels). Bundle them locally: MV3's CSP blocks remote font CSS unless you allow it. Corner radius is 8px for cards and 6px for inner tiles. The base is dark charcoal (#202124) with translucent surfaces and a single accent colour.
 
-## Suggested first prompt for Claude Code
-
-> Read HANDOFF.md and the files in design/. Scaffold a Manifest V3 Chrome extension that recreates Main.dc.html as newtab.html in plain HTML/CSS/TS (Vite). Start with the static layout, clock, focus tab and week strip using mock events, then add settings storage, the Customize drawer, Unsplash backgrounds and Google Calendar.
