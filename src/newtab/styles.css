@@ -696,6 +696,17 @@ a {
   background: var(--accent-soft);
   color: #fff;
 }
+.topic-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.topic-group-name {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
 
 /* cards */
 .cards-3,

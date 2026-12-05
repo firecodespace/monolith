@@ -1,9 +1,10 @@
-import type { Topic } from '../lib/settings';
+import { topicQuery, type Topic } from '../lib/settings';
 import { PhotoError, type Photo, type PhotoProvider } from './types';
 
 const APP = 'monolith_new_tab';
 const utm = (url: string) => `${url}${url.includes('?') ? '&' : '?'}utm_source=${APP}&utm_medium=referral`;
-const pickTopic = (topics: Topic[]) => (topics.length ? topics[Math.floor(Math.random() * topics.length)]! : 'nature');
+/** One topic per batch, at random, so a mix of topics alternates batch by batch. */
+const pickTopic = (topics: Topic[]) => (topics.length ? topicQuery(topics[Math.floor(Math.random() * topics.length)]!) : 'nature landscape');
 
 async function call(url: string, headers: Record<string, string>): Promise<any> {
   let res: Response;

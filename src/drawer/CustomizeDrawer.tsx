@@ -5,7 +5,7 @@ import {
   ACCENT_PRESETS,
   CLOCK_PALETTES,
   SURFACE_DEFAULT_BLUR,
-  TOPICS,
+  TOPIC_GROUPS,
   clockColor,
   resetSettings,
   settings,
@@ -40,7 +40,6 @@ const WIDGETS: [WidgetId, string, string][] = [
   ['calendar', 'Week strip', 'Bottom edge'],
 ];
 const HOURS = [['24', '24-hour'], ['12', '12-hour']] as const;
-const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 const pct = (v: number) => `${v}%`;
 
 export function CustomizeDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -124,21 +123,28 @@ export function CustomizeDrawer({ open, onClose }: { open: boolean; onClose: () 
             <PhotoSourceSetup source={s.photo.source} />
             {(s.photo.source === 'unsplash' || s.photo.source === 'pexels') && (
               <Field label="Topics">
-                <div class="chips" role="group" aria-label="Photo topics">
-                  {TOPICS.map((t) => {
-                    const on = s.photo.topics.includes(t);
-                    return (
-                      <button
-                        key={t}
-                        type="button"
-                        class="chip"
-                        aria-pressed={on}
-                        onClick={() => set((x) => ({ ...x, photo: { ...x.photo, topics: on ? x.photo.topics.filter((y) => y !== t) : [...x.photo.topics, t] } }))}
-                      >
-                        {cap(t)}
-                      </button>
-                    );
-                  })}
+                <div class="topic-groups">
+                  {TOPIC_GROUPS.map((g) => (
+                    <div key={g.name} class="topic-group" role="group" aria-label={`${g.name} topics`}>
+                      <span class="topic-group-name">{g.name}</span>
+                      <div class="chips">
+                        {g.topics.map(({ id, label }) => {
+                          const on = s.photo.topics.includes(id);
+                          return (
+                            <button
+                              key={id}
+                              type="button"
+                              class="chip"
+                              aria-pressed={on}
+                              onClick={() => set((x) => ({ ...x, photo: { ...x.photo, topics: on ? x.photo.topics.filter((y) => y !== id) : [...x.photo.topics, id] } }))}
+                            >
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </Field>
             )}

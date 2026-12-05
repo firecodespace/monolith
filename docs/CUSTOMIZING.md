@@ -22,7 +22,7 @@ Handy dev URLs:
 | Change the clock font or weight | `CLOCK_WEIGHT` in `src/clock/paint.ts`, font family (`FAMILY`) in `src/clock/GlassText.tsx` + `styles.css` |
 | Change panel materials (frost, diffuser…) | `SURFACES` in `src/lib/theme.ts` |
 | Change the bundled photo | replace `src/assets/mountain-wall.jpg` (and `BUNDLED` colour in `src/photos/engine.ts`) |
-| Add a photo topic | `Topic` + `TOPICS` in `src/lib/settings.ts` (the topic name is the search query and its label) |
+| Add a photo topic | add `{ id, label, query }` to `TOPIC_GROUPS` in `src/lib/settings.ts` (`query` is what Unsplash/Pexels are searched for) |
 | Add a photo source | implement `PhotoProvider` (`src/photos/types.ts`) and add it to `PROVIDERS` in `src/photos/providers.ts`, plus `PhotoSource` in settings |
 | Tune Auto colour | `accentScore()` / `paletteFromClusters()` in `src/lib/palette.ts` |
 | Change the date format | `src/widgets/DateBlock.tsx` |

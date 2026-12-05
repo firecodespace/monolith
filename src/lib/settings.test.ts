@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, normalize } from './settings';
+import { DEFAULT_SETTINGS, TOPICS, TOPIC_GROUPS, normalize, topicQuery } from './settings';
 
 describe('settings.normalize', () => {
   it('returns defaults for missing or garbage input', () => {
@@ -40,5 +40,21 @@ describe('formatTime', () => {
     expect(formatTime(d, true)).toBe('7:04');
     expect(formatTime(new Date(2026, 11, 5, 0, 30), true)).toBe('12:30');
     expect(formatTime(new Date(2026, 11, 5, 0, 30), false)).toBe('00:30');
+  });
+});
+
+describe('photo topics', () => {
+  it('has unique ids, each with a search query', () => {
+    expect(new Set(TOPICS).size).toBe(TOPICS.length);
+    for (const g of TOPIC_GROUPS) for (const t of g.topics) expect(topicQuery(t.id)).toBe(t.query);
+  });
+
+  it('still accepts topics saved by older versions', () => {
+    const old = ['mountains', 'forests', 'flora', 'fauna', 'lakes', 'coastline'];
+    expect(normalize({ photo: { topics: old } }).photo.topics.sort()).toEqual([...old].sort());
+  });
+
+  it('keeps new multi-word topics', () => {
+    expect(normalize({ photo: { topics: ['night-sky', 'city-nights', 'skylines'] } }).photo.topics).toEqual(['night-sky', 'skylines', 'city-nights']);
   });
 });

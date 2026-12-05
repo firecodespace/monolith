@@ -7,11 +7,76 @@ export type SurfaceKind = 'frost' | 'diffuse' | 'solid' | 'clear';
 export type PhotoSource = 'bundled' | 'unsplash' | 'pexels' | 'uploads';
 export type PhotoRefresh = 'tab' | 'hourly' | 'daily';
 export type LayoutPreset = 'default' | 'minimal' | 'compact';
-export type Topic = 'mountains' | 'forests' | 'flora' | 'fauna' | 'lakes' | 'coastline';
 export type WidgetId = 'clock' | 'date' | 'calendar';
 
 export const CLOCK_STYLES: readonly ClockStyle[] = ['liquid', 'frost', 'solid'];
-export const TOPICS: readonly Topic[] = ['mountains', 'forests', 'flora', 'fauna', 'lakes', 'coastline'];
+/**
+ * Photo topics, grouped for the drawer. The query is what Unsplash/Pexels are
+ * searched for: tuned phrases give much better wallpapers than the bare label.
+ * Ids are stored in settings: never rename one, only add.
+ */
+export const TOPIC_GROUPS = [
+  {
+    name: 'Nature',
+    topics: [
+      { id: 'landscapes', label: 'Landscapes', query: 'landscape' },
+      { id: 'mountains', label: 'Mountains', query: 'mountains' },
+      { id: 'forests', label: 'Forests', query: 'forest' },
+      { id: 'deserts', label: 'Deserts', query: 'desert dunes' },
+      { id: 'flora', label: 'Flowers', query: 'flowers' },
+      { id: 'fauna', label: 'Wildlife', query: 'wildlife' },
+      { id: 'autumn', label: 'Autumn', query: 'autumn foliage' },
+      { id: 'winter', label: 'Winter', query: 'snowy landscape' },
+    ],
+  },
+  {
+    name: 'Water',
+    topics: [
+      { id: 'lakes', label: 'Lakes', query: 'lake' },
+      { id: 'coastline', label: 'Coastline', query: 'coastline' },
+      { id: 'beaches', label: 'Beaches', query: 'tropical beach' },
+      { id: 'ocean', label: 'Ocean', query: 'ocean waves' },
+      { id: 'waterfalls', label: 'Waterfalls', query: 'waterfall' },
+      { id: 'underwater', label: 'Underwater', query: 'underwater' },
+    ],
+  },
+  {
+    name: 'Sky',
+    topics: [
+      { id: 'sunsets', label: 'Sunsets', query: 'sunset' },
+      { id: 'night-sky', label: 'Night sky', query: 'milky way night sky' },
+      { id: 'aurora', label: 'Aurora', query: 'aurora borealis' },
+      { id: 'space', label: 'Space', query: 'nebula galaxy' },
+      { id: 'clouds', label: 'Clouds', query: 'dramatic clouds' },
+    ],
+  },
+  {
+    name: 'Cities',
+    topics: [
+      { id: 'skylines', label: 'Skylines', query: 'city skyline' },
+      { id: 'cities', label: 'Cities', query: 'cityscape' },
+      { id: 'city-nights', label: 'City nights', query: 'city lights night' },
+      { id: 'architecture', label: 'Architecture', query: 'modern architecture' },
+      { id: 'streets', label: 'Streets', query: 'street photography' },
+    ],
+  },
+  {
+    name: 'Mood and style',
+    topics: [
+      { id: 'aerial', label: 'Aerial', query: 'aerial view' },
+      { id: 'minimal', label: 'Minimal', query: 'minimalist landscape' },
+      { id: 'fog', label: 'Fog and mist', query: 'foggy' },
+      { id: 'abstract', label: 'Abstract', query: 'abstract texture' },
+      { id: 'travel', label: 'Travel', query: 'travel destination' },
+    ],
+  },
+] as const;
+
+export type Topic = (typeof TOPIC_GROUPS)[number]['topics'][number]['id'];
+export const TOPICS: readonly Topic[] = TOPIC_GROUPS.flatMap((g) => g.topics.map((t) => t.id));
+const TOPIC_QUERY = new Map<string, string>(TOPIC_GROUPS.flatMap((g) => g.topics.map((t) => [t.id, t.query] as const)));
+/** Search phrase for a topic id. */
+export const topicQuery = (t: Topic) => TOPIC_QUERY.get(t) ?? t;
 
 /**
  * Preset palettes per clock style. Each is tuned for its material: liquid
