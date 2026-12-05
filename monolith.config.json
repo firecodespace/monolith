@@ -1,0 +1,6 @@
+{
+  "$comment": "Shared, public build settings. Safe to commit: a public key and OAuth client IDs are not secrets. Filled in by the project owner with `npm run setup -- --owner`. See docs/GOOGLE_OWNER_SETUP.md.",
+  "extensionKey": "",
+  "googleClientId": "",
+  "googleWebClientId": ""
+}

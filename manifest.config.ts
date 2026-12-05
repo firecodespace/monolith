@@ -1,8 +1,52 @@
 /**
- * Source of truth for manifest.json. Rendered at build time so that
- * per-user values (pinned extension key, Google OAuth client ID) come from
- * .env.local instead of being committed. See docs/GOOGLE_CALENDAR.md.
+ * Source of truth for manifest.json, rendered at build time.
+ *
+ * Google sign-in is shared: the project owner commits the extension's public
+ * key and OAuth client IDs in monolith.config.json, so every copy built from
+ * the repo has the same extension ID and "Sign in with Google" just works.
+ * .env.local can override any value for a personal fork.
+ * See docs/GOOGLE_OWNER_SETUP.md.
  */
+
+/** monolith.config.json */
+export interface SharedConfig {
+  extensionKey?: string;
+  googleClientId?: string;
+  googleWebClientId?: string;
+}
+
+export interface BuildConfig {
+  EXTENSION_KEY: string;
+  VITE_GOOGLE_CLIENT_ID: string;
+  VITE_GOOGLE_WEB_CLIENT_ID: string;
+  /** Human-readable problems worth printing during the build. */
+  warnings: string[];
+}
+
+const clean = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+
+/** Merge the committed shared config with personal .env(.local) overrides (env wins). */
+export function resolveBuildConfig(shared: SharedConfig, env: Record<string, string | undefined>): BuildConfig {
+  const pick = (envKey: string, sharedVal: unknown) => clean(env[envKey]) || clean(sharedVal);
+  const out: BuildConfig = {
+    EXTENSION_KEY: pick('EXTENSION_KEY', shared.extensionKey),
+    VITE_GOOGLE_CLIENT_ID: pick('VITE_GOOGLE_CLIENT_ID', shared.googleClientId),
+    VITE_GOOGLE_WEB_CLIENT_ID: pick('VITE_GOOGLE_WEB_CLIENT_ID', shared.googleWebClientId),
+    warnings: [],
+  };
+  const envKey = clean(env.EXTENSION_KEY);
+  if (envKey && clean(shared.extensionKey) && envKey !== clean(shared.extensionKey)) {
+    out.warnings.push(
+      'EXTENSION_KEY in .env.local overrides the shared key in monolith.config.json. ' +
+        'Your extension ID differs from everyone else\'s, so Google sign-in needs your own OAuth client.',
+    );
+  }
+  if ((out.VITE_GOOGLE_CLIENT_ID || out.VITE_GOOGLE_WEB_CLIENT_ID) && !out.EXTENSION_KEY) {
+    out.warnings.push('A Google client ID is set but no extension key: the extension ID is not pinned, so sign-in will fail.');
+  }
+  return out;
+}
+
 export interface ManifestEnv {
   version: string;
   /** Public key (base64 DER). Pins the extension ID so OAuth redirect/client binding is stable. */

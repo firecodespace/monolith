@@ -4,7 +4,7 @@ import { minuteNow } from '../lib/time';
 import { ExternalIcon, GoogleMark } from '../ui/icons';
 import { Panel } from './controls';
 
-const DOCS = __REPO_URL__ ? `${__REPO_URL__}/blob/main/docs/GOOGLE_CALENDAR.md` : null;
+const DOCS = __REPO_URL__ ? `${__REPO_URL__}/blob/main/docs/GOOGLE_OWNER_SETUP.md` : null;
 
 function ago(ts: number, now: number) {
   const m = Math.round((now - ts) / 60_000);
@@ -23,13 +23,13 @@ export function CalendarPanel() {
     <Panel title="Google Calendar">
       {st.kind === 'unconfigured' && (
         <p class="note">
-          This copy was built without a Google client ID, so the week strip has no events.{' '}
+          Google sign-in hasn't been set up for this copy yet, so the week strip has no events.{' '}
           {DOCS ? (
             <a href={DOCS} target="_blank" rel="noopener noreferrer">
-              Set it up in 5 minutes <ExternalIcon />
+              How to set it up <ExternalIcon />
             </a>
           ) : (
-            'See docs/GOOGLE_CALENDAR.md in the source.'
+            'See docs/GOOGLE_OWNER_SETUP.md in the source.'
           )}
         </p>
       )}

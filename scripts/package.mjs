@@ -3,8 +3,9 @@
  * Zips dist/ into release/monolith-<version>.zip for "Load unpacked" or the
  * Chrome Web Store. Dependency-free: a minimal ZIP writer over node:zlib.
  *
- * Refuses to package a build that has API keys or a Google client baked in,
- * unless you pass --allow-secrets (for your own private copies only).
+ * The shared Google sign-in values (extension key, OAuth client IDs) are public
+ * and belong in release zips. Photo API keys from .env.local are private: the
+ * script refuses a build that contains them unless you pass --allow-secrets.
  */
 import { deflateRawSync } from 'node:zlib';
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -40,11 +41,8 @@ try {
   process.exit(1);
 }
 
-const manifest = JSON.parse(readFileSync(join(dist, 'manifest.json'), 'utf8'));
 if (!process.argv.includes('--allow-secrets')) {
   const baked = [];
-  if (manifest.oauth2) baked.push('Google OAuth client (oauth2)');
-  if (manifest.key) baked.push('pinned extension key');
   // Photo API keys are compiled into JS when set in .env.local
   const envKeys = [];
   for (const line of (() => {
@@ -60,7 +58,7 @@ if (!process.argv.includes('--allow-secrets')) {
   const js = files.filter((f) => f.endsWith('.js')).map((f) => readFileSync(f, 'utf8')).join('\n');
   for (const [, name, value] of envKeys) if (js.includes(value)) baked.push(name);
   if (baked.length) {
-    console.error(`This build contains personal settings: ${baked.join(', ')}.
+    console.error(`This build contains private API keys: ${baked.join(', ')}.
 It is fine to load yourself, but do not share it. To zip it anyway: npm run package -- --allow-secrets`);
     process.exit(1);
   }

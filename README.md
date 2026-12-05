@@ -26,11 +26,7 @@ everything else stays out of the way.
 2. Open `chrome://extensions`, turn on **Developer mode** (top right).
 3. Click **Load unpacked** and pick the unzipped folder. Open a new tab.
 
-Release builds include everything except Google Calendar, because Google sign-in
-needs an OAuth client tied to *your* copy of the extension. If you want your
-calendar, use Option B.
-
-### Option B: build your own copy (10 minutes, needed for Google Calendar)
+### Option B: build it yourself (5 minutes)
 
 You need [Node.js](https://nodejs.org) 20 or newer and Git.
 
@@ -38,21 +34,22 @@ You need [Node.js](https://nodejs.org) 20 or newer and Git.
 git clone https://github.com/firecodespace/monolith.git
 cd monolith
 npm install
-npm run setup     # pins your extension ID and creates .env.local
 npm run build     # outputs dist/
 ```
 
 Then in `chrome://extensions` → **Developer mode** → **Load unpacked** → pick `dist/`.
-The ID on the card should match the one `npm run setup` printed.
 
-**Connect Google Calendar:** follow [docs/GOOGLE_CALENDAR.md](docs/GOOGLE_CALENDAR.md)
-(create a free Google Cloud OAuth client, paste its ID into `.env.local`, rebuild).
+### Connect Google Calendar
 
-**Photos from Unsplash or Pexels:** open **Customize** (top-right icon) → **Background**,
-pick a source and paste a free API key. Details in [docs/PHOTOS.md](docs/PHOTOS.md).
+Open a new tab → **Customize** → **Google Calendar** → **Sign in with Google**.
+No setup, no keys. Details and troubleshooting: [docs/GOOGLE_CALENDAR.md](docs/GOOGLE_CALENDAR.md).
 
-> Works in Chrome, Edge, Brave, Arc and other Chromium browsers. Google sign-in outside
-> Chrome needs one extra OAuth client; see the calendar guide.
+### Photos from Unsplash or Pexels
+
+**Customize** → **Background**, pick a source and paste a free API key.
+Details in [docs/PHOTOS.md](docs/PHOTOS.md).
+
+> Works in Chrome, Edge, Brave, Arc and other Chromium browsers.
 
 ### Updating
 
@@ -99,7 +96,7 @@ npm test          # unit tests
 
 | Command | What it does |
 | --- | --- |
-| `npm run setup` | Creates `.keys/monolith.pem` and `.env.local`, prints your extension ID |
+| `npm run setup` | Project owner only: one-time Google sign-in setup ([guide](docs/GOOGLE_OWNER_SETUP.md)) |
 | `npm run build` | Typecheck + production build into `dist/` |
 | `npm run dev` | Vite dev server with hot reload, runs outside the extension with sample events |
 | `npm run watch` | Development build of `dist/` on every save |
@@ -119,7 +116,7 @@ src/
   calendar/    Google sign-in, sync and cache, mock data
   background/  service worker: refreshes the calendar every 15 minutes
   lib/         settings (schema + migration), storage, colour, time, viewport
-manifest.config.ts   manifest.json is generated at build time from this + .env.local
+manifest.config.ts   manifest.json is generated at build time from this + monolith.config.json (shared Google sign-in)
 ```
 
 - **Stack:** Manifest V3, Vite, TypeScript (strict), Preact + signals, Vitest. No runtime
