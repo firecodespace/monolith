@@ -3,18 +3,18 @@ import type { CalEvent, CalendarProvider } from './types';
 
 /** Sample week from Main.dc.html, anchored to today. Used until Google Calendar is connected. */
 const SAMPLE: Record<number, { allDay?: string[]; events?: [string, number, number][] }> = {
-  [-1]: { events: [['Lab record submission', 11, 12], ['Evening gym', 18.5, 20]] },
+  [-1]: { events: [['Design review', 11, 12], ['Evening run', 18.5, 20]] },
   0: {
-    allDay: ['WFEO Hackathon 2027'],
+    allDay: ['Product launch day'],
     events: [
-      ['F1 Abu Dhabi GP · Practice 3', 16, 17],
-      ['Evening gym', 18.5, 20],
-      ['F1 Abu Dhabi GP · Qualifying', 19.5, 20.5],
+      ['Coffee with Sam', 16, 17],
+      ['Evening run', 18.5, 20],
+      ['Call with the team', 19.5, 20.5],
       ['Dinner', 20, 21.5],
-      ['Work', 21.5, 25],
+      ['Side project', 21.5, 25],
     ],
   },
-  1: { events: [['Lab project review', 9.5, 10.25], ['OS study block', 14, 16], ['Evening gym', 18.5, 20]] },
+  1: { events: [['Weekly planning', 9.5, 10.25], ['Focus block', 14, 16], ['Evening run', 18.5, 20]] },
   3: { events: [['Deep work', 10, 12]] },
 };
 
