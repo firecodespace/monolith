@@ -1,6 +1,6 @@
 {
   "$comment": "Shared, public build settings. Safe to commit: a public key and OAuth client IDs are not secrets. Filled in by the project owner with `npm run setup -- --owner`. See docs/GOOGLE_OWNER_SETUP.md.",
   "extensionKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5Zn1IPw8voIl1mNIfsYDfQjJqnyDZGQTP5npTQXb97aa9QeZMSrVxFNG3CinRYw14mtmALY85ofn3EG/oTX5KerhlyeprbfDns8Aw+XmyrK12jkv8wwqOg0wRS+Y+pmnP+CGtPRo4Ro7wZ5LkKuIOISiHayMMYnST0gx4TX8FqMEIMFwdTLyx8/5XpM67xSamsXBBhv/HmZ73S082kyvhDWRr3L/MjjsME42acNiDiCuz4RifrShVKaHpQGpFExtP6wzyUfctYQM/nfQhZqTuUb6uPR81v8xYDE611nXz3mpdJcVrkL3vOhY1e2hzu7RRrpWalPO1XfGXF10m1Ov8QIDAQAB",
-  "googleClientId": "",
-  "googleWebClientId": ""
+  "googleClientId": "574835320920-79gs9t4kjhak0k8c4sb42463hub9hekj.apps.googleusercontent.com",
+  "googleWebClientId": "574835320920-ma3b3r9ov0vh11sqli5tgdtmubdfq1eg.apps.googleusercontent.com"
 }
